@@ -127,6 +127,7 @@ arithCoder = do
   local "transfer template" (Template (TN (Unknown "transfer cell") zero UnNormalized))
   local "pp-template" (Template (TN cellD (Absolute 1) UnNormalized))
   local ",TN _ cellE" (Template (TN (Absolute $ 2 ^ 12 - 1) cellE UnNormalized)) -- used in first subroutine for selection (op 71)
+  local ",TN _ scratch-cell-3" (Template (TN zero (Unknown "scratch-cell-3") UnNormalized)) -- used by op 114 to fetch the selected instruction
   local ",TN _ cellD" (Template (TN (Absolute 1) cellD UnNormalized)) -- used in the second subroutine for selection (op 72)
   local ",CE _ -2 _" (Template (Ce (Unknown "transfer cell") (Absolute $ 2 ^ 9 - 2) (Unknown "transfer cell") UnNormalized))
 
@@ -1453,25 +1454,31 @@ arithCoder = do
     instruction (YES -- op. 122 functions, NO -- op. 115).
 
     HMMMMMMMMMM????????????
+
+    ====
+
+    Fetches the selected insutrction into `testedCell and then compares it's third address
+    with the first two addresses of `builder`
     -}
 
     operator 114 $ mdo
       let lastTested = Unknown "scratch-cell-2"
-      let scratch = Unknown "scratch-cell-1"
       let testedCell = Unknown "scratch-cell-3"
+      let fetchT = Unknown ",TN _ scratch-cell-3"
 
-      shift (op 115) (right 22) testedCell
+      bitAnd (op 115) firstAddr testedCell
+      ai fetchT testedCell fetch
+      fetch <- empty
+      bitAnd testedCell thirdAddr lastTested
 
-      bitAnd builder thirdAddr lastTested
-      bitAnd testedCell secondAddr scratch
-
-      shift scratch (right 11) scratch
-
-      compWord scratch lastTested secondTest (op 122)
+      bitAnd builder firstAddr testedCell
+      shift testedCell (right 22) testedCell
+      compWord testedCell lastTested secondTest (op 122)
 
       secondTest <- block $ do
-        b <- shift testedCell (right 22) scratch
-        compWord scratch lastTested (op 115) (op 122)
+        b <- bitAnd builder secondAddr testedCell
+        shift testedCell (right 11) testedCell
+        compWord testedCell lastTested (op 115) (op 122)
         return b
 
       return ()

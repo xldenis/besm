@@ -1,7 +1,5 @@
 # A common product inside two different formulas.
 
-xfail = "no instruction economy: II-PP-1 op 114 always answers YES (it compares the tested instruction's own vacant third address with 0) and ends the search before op 115; passes with proposed patch P01"
-
 program = '''
 1. Variable Addresses
 
