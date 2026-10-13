@@ -1,7 +1,5 @@
 # examples/sum_loop.pp with a well-formed constant list: Σ a for a = 1..9.
 
-xfail = "loop markers (open-parenthesis words) left in block K; executing one traps"
-
 program = '''
 1. Variable Addresses
 

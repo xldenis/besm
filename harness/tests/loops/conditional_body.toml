@@ -1,7 +1,5 @@
 # A logical operator on the parameter inside the body: count and sum i in [2, 4).
 
-xfail = "pp-besm: SemiInterval ranges are not yet implemented in Lower.hs"
-
 program = '''
 1. Variable Addresses
 

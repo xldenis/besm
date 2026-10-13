@@ -1,7 +1,5 @@
 # Both parameters visible in the inner body: s = Σi, t = Σj over 2 x 3.
 
-xfail = "loop markers (open-parenthesis words) left in block K; executing one traps"
-
 program = '''
 1. Variable Addresses
 

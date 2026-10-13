@@ -1,7 +1,5 @@
 # i_fin given by a variable quantity.
 
-xfail = "s: expected 3, got 0 (passes once I-PP-3 is in)"
-
 program = '''
 1. Variable Addresses
 

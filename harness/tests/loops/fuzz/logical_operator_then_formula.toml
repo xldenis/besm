@@ -1,7 +1,5 @@
 # Logical operator followed by a formula with a non-vacant third address.
 
-xfail = "run: expected stopped, got InvalidInstruction(4877975552) / (invalid instruction: 0000000122c00000)"
-
 program = '''
 1. Variable Addresses
 

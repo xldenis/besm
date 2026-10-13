@@ -1,7 +1,5 @@
 # P with segments not in increasing order.
 
-xfail = "run: expected stopped, got InvalidInstruction(0) / (invalid instruction: 0000000000000000)"
-
 program = '''
 1. Variable Addresses
 

@@ -1,7 +1,5 @@
 # i_fin changed in the loop body.
 
-xfail = "s: expected 2, got 0 (passes once I-PP-3 is in)"
-
 program = '''
 1. Variable Addresses
 

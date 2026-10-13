@@ -1,7 +1,5 @@
 # The loop parameter used as a quantity: 0 + 1 + 2 + 3 + 4.
 
-xfail = "loop markers (open-parenthesis words) left in block K; executing one traps"
-
 program = '''
 1. Variable Addresses
 
