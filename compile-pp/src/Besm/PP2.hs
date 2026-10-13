@@ -537,8 +537,9 @@ mp2 = do
   {-
     Op. 34, comparing beta_c and beta_cr, tests block beta for "overflow".
   -}
+  betaCr <- local "β_cr" (Raw 0x2FF)
   operator 37 $ do
-    compWord betaCounter (Absolute 0x000) (op 32 `offAddr` 3) (op 38)
+    compMod betaCounter betaCr (op 32 `offAddr` 3) (op 38)
 
   {-
     Op. 38 is a check stop for overflow.
