@@ -999,7 +999,7 @@ pp3_2 = do
     Op. 19 compares R_f* with 03FF
   -}
   operator 19 $ do
-    comp (var "0x3FF") r0final (op 20) (op 21)
+    comp (var "0x3FF") rffinal (op 20) (op 21)
 
   {-
     Op. 20 is a check stop for R_f* > 03FF.
