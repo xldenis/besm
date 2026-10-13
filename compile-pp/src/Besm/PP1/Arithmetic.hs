@@ -1534,9 +1534,11 @@ arithCoder = do
   addition, in which case control is transferred to op. 121
   -}
 
-  operator 120 $ do
+  operator 120 $ mdo
     jcc
-    comp two opCode (op 121) (op 122)
+    comp opCode two (op 121) mult
+    mult <- compWord three opCode (op 122) (op 121)
+    return ()
 
   {-
   Op. 121 interchange the first and second addresses of the tested instruction
