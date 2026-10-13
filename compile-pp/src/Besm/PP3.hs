@@ -150,6 +150,7 @@ pp3_1 = do
   local "all-but-first" (Raw $ 0b11_1111 `B.shift` 33 B..|. 0b1_11_1111_1111 `B.shift` 11 B..|. 0b1_11_1111_1111)
   local "all-but-second" (Raw $ 0b11_1111 `B.shift` 33 B..|. 0b1_11_1111_1111 `B.shift` 22 B..|. 0b1_11_1111_1111)
 
+  scanTemplate <- local "scanTemplate" (Template $ TN (Absolute 1) fetchK UnNormalized)
   local "transferTemplate" (Template $ TN zero (var "fetchK") UnNormalized)
 
   local "B" Cell
@@ -503,10 +504,9 @@ pp3_1 = do
   -}
   operator 35 $ do
     shift' cellA (left 22) cellB
-    empty -- ???
-    shift counterK (left 22) counterK'
-    ai (var "transferTemplate") counterK (op 36) -- todo: unclear if it should be counter k
-    tN' k0 counterK'
+    empty
+    ai scanTemplate k0A1 (op 36)
+    ai k0 one counterK'
     chain (op 36)
   {-
 
