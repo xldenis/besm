@@ -1,6 +1,6 @@
 # <a_ij> = 1.i + 2.j: the slopes go with the right parameters.
 
-xfail = "loop markers (open-parenthesis words) left in block K; executing one traps"
+xfail = "check sum: ops 19 and 25 both add each constant of block C, op 25 with floating `,+`; the VM's `,AI` ORs the circular carry into the 1st place instead of adding it"
 
 program = '''
 1. Variable Addresses

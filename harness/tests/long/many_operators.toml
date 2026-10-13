@@ -1,0 +1,55 @@
+# 30 operators of 4 formulas each.
+
+xfail = "check sum: ops 19 and 25 both add each constant of block C, op 25 with floating `,+`; the VM's `,AI` ORs the circular carry into the 1st place instead of adding it"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+0, 1, x
+
+4. Logical Scheme
+
+0 => x;
+L0100 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0101 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0102 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0103 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0104 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0105 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0106 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0107 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0108 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0109 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L010a x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L010b x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L010c x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L010d x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L010e x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L010f x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0110 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0111 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0112 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0113 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0114 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0115 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0116 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0117 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0118 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0119 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L011a x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L011b x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L011c x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L011d x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+stop
+'''
+
+[expect.values]
+x = 120

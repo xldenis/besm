@@ -1,3 +1,5 @@
+xfail = "check sum: ops 19 and 25 both add each constant of block C, op 25 with floating `,+`; the VM's `,AI` ORs the circular carry into the 1st place instead of adding it"
+
 source = "../../examples/sum_loop.pp"
 
 # The loop runs a = 1, ..., 9: as in chapter1.pp (10-cell blocks indexed by

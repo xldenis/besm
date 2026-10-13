@@ -1,6 +1,6 @@
 # <a_i> = 1.i + 2 is shifted by two cells from the start of the block.
 
-xfail = "loop markers (open-parenthesis words) left in block K; executing one traps"
+xfail = "check sum: ops 19 and 25 both add each constant of block C, op 25 with floating `,+`; the VM's `,AI` ORs the circular carry into the 1st place instead of adding it"
 
 program = '''
 1. Variable Addresses

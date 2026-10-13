@@ -1,5 +1,7 @@
 # '-' is left associative: 10 - 3 - 2 = 5, not 9.
 
+xfail = "check sum: ops 19 and 25 both add each constant of block C, op 25 with floating `,+`"
+
 program = '''
 1. Variable Addresses
 

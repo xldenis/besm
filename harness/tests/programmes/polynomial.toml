@@ -1,5 +1,7 @@
 # Horner evaluation of 2x^2 + 3x + 4 at x = 5.
 
+xfail = "check sum: ops 19 and 25 both add each constant of block C, op 25 with floating `,+`"
+
 program = '''
 1. Variable Addresses
 

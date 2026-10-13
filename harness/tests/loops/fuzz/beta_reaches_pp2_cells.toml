@@ -1,6 +1,6 @@
 # Block β filled up to its last cells.
 
-xfail = "compile: control stop, stopped at 845 (PP-1-2 op 68, MP-2 op 38), not the end of IV-PP-3 (passes once IV-PP-3 is in)"
+xfail = "check sum: ops 19 and 25 both add each constant of block C, op 25 with floating `,+`; the VM's `,AI` ORs the circular carry into the 1st place instead of adding it"
 
 program = '''
 1. Variable Addresses

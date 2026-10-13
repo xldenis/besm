@@ -1,0 +1,34 @@
+# Control panel 1: constants not converted to binary.
+
+xfail = "check sum: ops 19 and 25 both add each constant of block C, op 25 with floating `,+`"
+
+control_panel = "1"
+
+program = '''
+1. Variable Addresses
+
+(a) Block a (3 cells)
+
+<a_i> = 1.i
+<a_0> = 0
+<a_1> = 1
+<a_2> = 2
+
+2. Parameters
+
+i : i_in = 0, i_fin = 3
+
+3. List of Constants and Variable Quantities
+
+0, 3, 5, 7, 9, s
+
+4. Logical Scheme
+
+5 => a_0; 7 => a_1; 9 => a_2; 0 => s; [i s + a_i => s]; stop
+'''
+
+[expect]
+compile_printed = ["0211111111", "0211111111", "0211111111", "1088888888", "0211111111", "1099999999", "0000000000", "04c0000000", "06a0000000", "06e0000000", "0890000000", "0000000000", "0000000000", "0000000000"]
+
+[expect.values]
+s = 21

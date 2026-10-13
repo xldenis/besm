@@ -1,6 +1,6 @@
 # Reading a block in a loop (examples/variable_address.pp, extended).
 
-xfail = "loop markers (open-parenthesis words) left in block K; executing one traps"
+xfail = "check sum: ops 19 and 25 both add each constant of block C, op 25 with floating `,+`"
 
 program = '''
 1. Variable Addresses

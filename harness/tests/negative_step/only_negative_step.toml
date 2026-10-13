@@ -1,6 +1,6 @@
 # Variable instruction depending on i only through a negative step.
 
-xfail = "compile: expected stopped, got OutOfBounds / ,TN   1832      1555 (passes once IV-PP-3 is in)"
+xfail = "check sum: ops 19 and 25 both add each constant of block C, op 25 with floating `,+`; the VM's `,AI` ORs the circular carry into the 1st place instead of adding it"
 
 program = '''
 1. Variable Addresses

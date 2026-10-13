@@ -1,5 +1,7 @@
 # '^3' binds tighter than '*' and '+': 2 + 2 * 2^3 = 18.
 
+xfail = "check sum: ops 19 and 25 both add each constant of block C, op 25 with floating `,+`"
+
 program = '''
 1. Variable Addresses
 

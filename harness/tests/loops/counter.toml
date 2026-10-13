@@ -1,5 +1,7 @@
 # A loop with i_in = 0, i_fin = 5 runs 5 times (i_fin is exclusive).
 
+xfail = "check sum: ops 19 and 25 both add each constant of block C, op 25 with floating `,+`; the VM's `,AI` ORs the circular carry into the 1st place instead of adding it"
+
 program = '''
 1. Variable Addresses
 

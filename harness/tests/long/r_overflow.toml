@@ -1,0 +1,24 @@
+# Working cells past 03FF.
+
+xfail = "II-PP-3 op 19 compares R_0* (not R_f*, draft 9_380 op 19 `< 03EF 0338 0330`) with 03FF, and R_f* from op 18 is not yet right (R 23-1498 in every layout): the programme is laid out past 03FF instead of stopping"
+
+program = '''
+1. Variable Addresses
+
+(a) Block a (985 cells)
+
+<a_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+1, 2, 3, p
+
+4. Logical Scheme
+
+1 => a_0; (a_0 + 2) * (a_0 + 3) => p; stop
+'''
+
+[expect]
+compile_stop = "II-PP-3 op 20"

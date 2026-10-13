@@ -1,0 +1,24 @@
+# A sum of 16 terms fits in the partial programme.
+
+xfail = "check sum: ops 19 and 25 both add each constant of block C, op 25 with floating `,+`"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+1, x
+
+4. Logical Scheme
+
+1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 => x; stop
+'''
+
+[expect.values]
+x = 16

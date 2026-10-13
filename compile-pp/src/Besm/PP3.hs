@@ -134,7 +134,7 @@ pp3_1 = do
 
   counterK' <- local "counterK'" Cell
   fetchK <- local "fetchK" Cell
-  k0A1 <- local "K0 in A1" Cell
+  k0A1 <- global "K0 in A1" Cell
   delta <- local "delta" Cell
   target <- local "target" Cell
   start <- local "start" Cell
@@ -1513,9 +1513,8 @@ pp3_4 = do
   let binaryConvertSub_1120 = Absolute $ unsafeFromBesmAddress "1120"
   let decimalConvertSub_10a2 = Absolute $ unsafeFromBesmAddress "10A2"
 
-  -- todo!
-  const_035d <- local "const_035d" (Raw 0x0) -- 2^1,11111111
-  const_035e <- local "const_035e" (Raw 0x0) -- 2^8,88888888
+  const_035d <- local "const_035d" (Raw 0x0211111111) -- 2^1,11111111
+  const_035e <- local "const_035e" (Raw 0x1088888888) -- 2^8,88888888
 
   checksum <- local "checksum" Cell
   -- TODO: 03f1 / 03f2 are the I/O cells of DS 10A2 (and 1120) in the undated draft listing (9_391).
@@ -1524,22 +1523,25 @@ pp3_4 = do
   -- Switch the calls in ops 22 / 30 to pass via 0001 and read 0002 once the DS routine exists.
   cell_03f1 <- local "cell_03f1" Cell
   cell_03f2 <- local "cell_03f2" Cell
-  cell_0001 <- local "cell_0001" Cell
+  let cell_0001 = Absolute 0x001
+  -- DS 10BB holds ,TN 0001 _ 0001: copies from the address in A1 into cell_0001
+  let tnInto0001 = oneFirstAndThird
 
   let addr_0344 = var "addr_0344"
 
-  let controlFlags = Absolute 0x1100
+  let controlFlags = Absolute $ unsafeFromBesmAddress "1100"
 
   transferCounter <- local "transferCounter" Cell
 
   cell_0004 <- local "cell_0004" Cell
   cell_0002 <- local "cell_0002" Cell
 
-
-  cell_0006 <- local "cell_0006" Cell -- possible something carried over from PP-2?
+  -- PP2 writes γ_f here
+  -- todo: avoid relying on un-allocated memory
+  let cell_0006 = header `offAddr` (-1)
 
   const_0305 <- local "const_0305" (Raw 0x3)
-  const_03ff <- local "const_03ff" Cell -- appears to have 0xb <- 22??
+  k0A1 <- extern "K0 in A1"
 
   local "0304" (Raw 4)
 
@@ -1547,7 +1549,7 @@ pp3_4 = do
   let cf = header `offAddr` 3 -- C_f
   let k0 = header `offAddr` 4
   let kf = header `offAddr` 5 -- 000c
-  let gamma0 = header `offAddr` 7
+  let gamma0 = header `offAddr` 6
 
   extern "final-header" -- starts at 03EA
 
@@ -1570,7 +1572,8 @@ pp3_4 = do
   -}
   operator 1 $ do
     tN' const_000F p0
-    tN' transferCounter cell_0004
+    -- init to 1 (first block)
+    tN' const_035d cell_0004
     chain (op 2)
 
 
@@ -1617,8 +1620,7 @@ pp3_4 = do
     pN' const_035e
     pN' const_035d
     bitAnd controlFlags (var "0304") cell_0004
-    -- implies oneFirstAndThird is a ,Tn command?
-    ai oneFirstAndThird const_03ff (op 7)
+    ai tnInto0001 k0A1 (op 7)
     tN' k0 transferCounter
     chain (op 7)
 
@@ -1663,7 +1665,7 @@ pp3_4 = do
   -}
   operator 12 $ do
     shift gamma0 (left 22) cell_0001
-    ai oneFirstAndThird cell_0001 (op 13)
+    ai tnInto0001 cell_0001 (op 13)
     tN' gamma0 transferCounter
     chain (op 13)
 
@@ -1680,7 +1682,7 @@ pp3_4 = do
   Op. 14 verifies if it is necessar yto print the constants from the block (YEs -- op. 15, No -- op. 16).
   -}
   operator 14 $ do
-    comp const_0305 controlFlags (op 26) (op 15)
+    comp const_0305 controlFlags (op 16) (op 15)
 
   {-
   Op. 15 prints the constants from block gamma.
@@ -1780,7 +1782,7 @@ pp3_4 = do
   operator 22 $ do
     clcc decimalConvertSub_10a2
     tN' cell_03f2 cell_03f1
-    chain (op 22)
+    chain (op 23)
   {-
   Op. 23 verifies it if is necessary to print the constant (YES -- op. 24, NO -- op. 25).
   -}
