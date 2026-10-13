@@ -69,6 +69,8 @@ pp1_1 = do
   local "Y'" Cell
   local "0202" (Raw 0x202)
   local "firstAndSndAddr" (Raw 0)
+  -- contains all 1 in the opcode and first two address slots
+  local "opAndFirstAndSndAddr" (Raw 0x7FFFFFF800)
   global "scratch-cell-1" Cell
   global "scratch-cell-2" Cell
   global "scratch-cell-3" Cell
@@ -601,7 +603,7 @@ pp1_1 = do
   -}
 
   operator 6 $ do
-    comp (Absolute 0x110F) alpha2 (op 7) (op 8)
+    comp (Absolute $ unsafeFromBesmAddress "110F") alpha2 (op 8) (op 7)
 
   {-
   Op. 7 places the instruction
@@ -621,8 +623,7 @@ pp1_1 = do
   -}
 
   operator 8 $ do
-    let firstAndSndAddr = Unknown "firstAndSndAddr"
-    bitAnd alpha3 firstAndSndAddr alpha3
+    bitAnd alpha3 (Unknown "opAndFirstAndSndAddr") alpha3
 
     ai alpha3 constantN alpha3
 
