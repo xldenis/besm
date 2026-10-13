@@ -136,6 +136,9 @@ pp3_1 = do
   counterK' <- local "counterK'" Cell
   fetchK <- local "fetchK" Cell
   k0A1 <- local "K0 in A1" Cell
+  delta <- local "delta" Cell
+  target <- local "target" Cell
+  start <- local "start" Cell
   let finalK = counterKlast
 
   -- op codes of Ma and Mb
@@ -570,15 +573,25 @@ pp3_1 = do
   Op. 40 clears counter K' and standard cell B.
 
   -}
-  operator 40 $ do 
-    -- tN' zero counterK'
-    tN' zero cellB
-    tN' (var "transferTemplate") (op 41)
-    -- rather than performing a comparison between K' and delta we just decrement delta and compare against zero. 
-    -- this is what appears to be done in op 27 of the source.
-    tMod' cellA counterK' 
-
-    chain (op 41)
+  operator 40 $ mdo
+    sub' cellA (var "0200") delta
+    shift' delta (left 22) delta
+    shift delta (right 22) delta
+    add' counterK delta target
+    comp counterK target forward backward
+    backward <- block $ do
+      shift target (left 22) start
+      chain common
+    forward <- block $ do
+      shift counterK (left 22) start
+      chain common
+    common <- block $ do
+      ai (var "transferTemplate") start (op 41)
+      tMod' delta delta
+      tN' zero counterK'
+      tN' zero cellB
+      chain (op 41)
+    pure ()
   {-
 
   Op. 41 selects the next instruction from the part of the programme located between the instruction with the given relative address and the instruction containing this relative address and adds unity to counter K'.
