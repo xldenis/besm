@@ -105,8 +105,8 @@ mp2 = do
     counter i in the initial positions.
   -}
   operator 1 $ do
-    tN' gammaTransInit gammaTransfer
     tN' gammaInitial gammaCounter
+    ai gammaTransInit gammaInitial gammaTransfer
 
     ai initialI one counterI
 
