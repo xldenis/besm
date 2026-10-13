@@ -208,7 +208,7 @@ class Execution:
     start: int = None
 
 
-def execute(tools, pp_path, workdir, start=None):
+def execute(tools, pp_path, workdir, start=None, control_panel=None):
     with open(pp_path) as f:
         source = f.read()
     ex = Execution(source=source, workdir=workdir)
@@ -236,6 +236,8 @@ def execute(tools, pp_path, workdir, start=None):
             f"--md2={tape}",
             f"--md1-out={md1}",
             f"--start-address={COMPILER_START}",
+            # contents of the control-panel cell DS 1100 (IV-PP-3's print/convert options)
+            *([f"--control-panel={control_panel}"] if control_panel is not None else []),
         ],
         [f"{hdr}:{hdr + len(HEADER_FIELDS) - 1}"],
     )
@@ -280,6 +282,8 @@ class Spec:
     skip: str = None
     k: dict = None  # [expect.k]: assertions on the disassembled block K
     compile_stop: str = None  # expected location of the compile-time stop, e.g. "MP-1 op 14"
+    control_panel: str = None  # hex contents of the control-panel cell DS 1100 during the compile
+    compile_printed: list = None  # exact list of PN outputs of the compile (39-bit hex)
 
 
 def load_spec(path):
@@ -308,7 +312,11 @@ def load_spec(path):
         skip=data.get("skip"),
         k=exp.get("k"),
         compile_stop=exp.get("compile_stop"),
+        control_panel=data.get("control_panel"),
+        compile_printed=exp.get("compile_printed"),
     )
+    if spec.control_panel is not None:
+        int(spec.control_panel, 16)  # must be a hex word
     if spec.k is not None:
         unknown = set(spec.k) - {"instructions", "count", "contains", "excludes"}
         if unknown:
@@ -426,6 +434,10 @@ def check(spec, ex, k_lines=None, images=None):
         return failures
     if k_lines is not None:
         failures += check_k(spec.k, k_lines)
+    if spec.compile_printed is not None:
+        expected = [p.lower() for p in spec.compile_printed]
+        if ex.compile.printed != expected:
+            failures.append(f"compile printed: expected {expected}, got {ex.compile.printed}")
     if ex.run is None:
         return failures
     if ex.run.status != spec.run:
@@ -498,7 +510,7 @@ def cmd_run(tools, args):
     name = os.path.splitext(os.path.basename(args.program))[0]
     workdir = make_workdir(args.keep, name)
     try:
-        ex = execute(tools, args.program, workdir, args.start)
+        ex = execute(tools, args.program, workdir, args.start, args.control_panel)
         report(tools, ex, args.disasm)
         ok = ex.compile.status == "stopped" and ex.run.status == "stopped"
     finally:
@@ -541,7 +553,7 @@ def cmd_test(tools, args):
                 with open(program, "w") as f:
                     f.write(spec.inline)
             try:
-                ex = execute(tools, program, workdir, spec.start)
+                ex = execute(tools, program, workdir, spec.start, spec.control_panel)
                 k_lines = block_k(tools, ex) if spec.k is not None and ex.compile.status == "stopped" and ex.header else None
                 failures = check(spec, ex, k_lines, tools.images)
             except EncodeError as e:
@@ -587,6 +599,7 @@ def main():
     run.add_argument("program", help="PP-BESM source file")
     run.add_argument("--disasm", action="store_true", help="disassemble the compiled programme")
     run.add_argument("--start", type=int, help="start address of the compiled programme (default: K0*+1)")
+    run.add_argument("--control-panel", help="hex contents of the control-panel cell DS 1100 during the compile")
 
     test = sub.add_parser("test", parents=[common], help="run test specs")
     test.add_argument("specs", nargs="*", help="spec files or directories (default: harness/tests)")

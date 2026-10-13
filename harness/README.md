@@ -67,6 +67,17 @@ compile_stop = "MP-1 op 14"   # or just a procedure, e.g. "PP-1-2"
 
 The programme is not run.
 
+### Control panel: `control_panel` and `compile_printed`
+
+`control_panel` sets DS 1100 during the compile (`run --control-panel HEX`). `compile_printed` is the list of PN
+outputs of the compile.
+
+```toml
+control_panel = "3"
+[expect]
+compile_printed = ["0211111111", "0211111111", ...]
+```
+
 A spec that has neither variable addresses nor parameters declares a one-cell dummy block, `(w) Block w (1 cells)` with `<w_0> = 0`. II-PP-3 ops 3-17 process block V as a do-while (book and draft 9_380-9_381), so they always process cell 0010. If V and P are both empty, that cell holds the first instruction of block K, which gets overwritten.
 
 Named values work for the entries of section 3 ("List of Constants and Variable Quantities"). PP-3 lays block C out in that order right after the parameter counters, so entry *i* is at C0\* + 1 + *i*. Use `[expect.memory]` for anything else, such as variable-address blocks.
