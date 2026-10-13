@@ -472,7 +472,7 @@ pp1_1 = do
   -}
 
   operator 36 $ do
-    compWord cellK1 unity (op 42) (op 37)
+    comp temp1 one (op 42) (op 37)
 
   {-
   If K_1 is comparison then op. 37 and op. 38 verify if the first two
