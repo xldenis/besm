@@ -372,14 +372,13 @@ mp2 = do
   the variable address.
   -}
   local "shift-dec8" (Template (Shift zero (left 8) zero))
-  local "shift-dec11" (Raw $ 11 `B.shift` 11)
 
   operator 20 $ do
     ai (op 12) oneSndAddr (op 12)
     sub' (op 12 `offAddr` 1) (var "shift-dec8") (op 12 `offAddr` 1)
 
     ai (op 16) oneSndAddr (op 16)
-    sub' (op 6 `offAddr` 1) (var "shift-dec11") (op 16 `offAddr` 1)
+    sub' (op 16 `offAddr` 1) (var "shift-back-change") (op 16 `offAddr` 1)
 
     chain (op 21)
 
