@@ -1513,9 +1513,8 @@ pp3_4 = do
   let binaryConvertSub_1120 = Absolute $ unsafeFromBesmAddress "1120"
   let decimalConvertSub_10a2 = Absolute $ unsafeFromBesmAddress "10A2"
 
-  -- todo!
-  const_035d <- local "const_035d" (Raw 0x0) -- 2^1,11111111
-  const_035e <- local "const_035e" (Raw 0x0) -- 2^8,88888888
+  const_035d <- local "const_035d" (Raw 0x0211111111) -- 2^1,11111111
+  const_035e <- local "const_035e" (Raw 0x1088888888) -- 2^8,88888888
 
   checksum <- local "checksum" Cell
   -- TODO: 03f1 / 03f2 are the I/O cells of DS 10A2 (and 1120) in the undated draft listing (9_391).
@@ -1570,7 +1569,8 @@ pp3_4 = do
   -}
   operator 1 $ do
     tN' const_000F p0
-    tN' transferCounter cell_0004
+    -- init to 1 (first block)
+    tN' const_035d cell_0004
     chain (op 2)
 
 
