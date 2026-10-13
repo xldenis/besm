@@ -143,7 +143,7 @@ pp2_2 = mdo
     ai counterK shiftedS cellB
     shift counterK (left 22) shiftedK
     ai cellB shiftedK cellB
-    tSign' cellB (Absolute 0) cellB -- change the sign bit to make it an unnormalized instr
+    tMin' cellB cellB
     ce' cellB (Absolute 0x12) gammaBuilder
 
   {-
