@@ -90,6 +90,9 @@ pub struct Opts {
     )]
     pub trace_instructions: bool,
 
+    #[arg(long = "coverage", value_name = "FILE", help = "Write execution and branch counts per executed cell to FILE")]
+    pub coverage: Option<PathBuf>,
+
     #[arg(long = "max-steps", help = "Abort the trace after executing this many instructions")]
     pub max_steps: Option<u64>,
 }

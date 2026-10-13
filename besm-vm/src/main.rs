@@ -76,6 +76,32 @@ fn print_memory_ranges(vm: &VM, ranges: &[MemoryRange]) {
     }
 }
 
+/// Coverage counters, enabled by --coverage FILE.
+/// Keyed by (16-bit debug metadata of the executed word, address):
+/// [executions, branch taken, branch not taken, last branch target].
+type Coverage = HashMap<(u16, u16), [u64; 4]>;
+
+#[derive(Default)]
+struct CovState {
+    on: bool,
+    map: Coverage,
+    status: String,
+    steps: u64,
+}
+
+fn write_coverage(path: &std::path::Path, cs: &CovState) {
+    use std::io::Write;
+    let mut f =
+        std::io::BufWriter::new(std::fs::File::create(path).expect("cannot create coverage file"));
+    writeln!(f, "S {} {}", cs.steps, cs.status).unwrap();
+    let mut keys: Vec<_> = cs.map.keys().collect();
+    keys.sort();
+    for k in keys {
+        let v = cs.map[k];
+        writeln!(f, "C {} {} {} {} {} {}", k.0, k.1, v[0], v[1], v[2], v[3]).unwrap();
+    }
+}
+
 fn trace_execution(
     vm: &mut VM,
     print_memory: &[MemoryRange],
@@ -85,6 +111,35 @@ fn trace_execution(
     no_trace: bool,
     max_steps: Option<u64>,
     trace_instructions: bool,
+    coverage: Option<&std::path::Path>,
+) {
+    let mut cs = CovState { on: coverage.is_some(), status: "error".into(), ..Default::default() };
+    trace_inner(
+        vm,
+        print_memory,
+        breakpoint,
+        mem_breakpoint,
+        op_breakpoint,
+        no_trace,
+        max_steps,
+        trace_instructions,
+        &mut cs,
+    );
+    if let Some(p) = coverage {
+        write_coverage(p, &cs);
+    }
+}
+
+fn trace_inner(
+    vm: &mut VM,
+    print_memory: &[MemoryRange],
+    breakpoint: Option<u16>,
+    mem_breakpoint: Option<u16>,
+    op_breakpoint: Option<OpBreakpoint>,
+    no_trace: bool,
+    max_steps: Option<u64>,
+    trace_instructions: bool,
+    cs: &mut CovState,
 ) {
     let mut back_jumps = HashMap::new();
 
@@ -94,13 +149,16 @@ fn trace_execution(
     loop {
         if vm.stopped {
             eprintln!("Stopped at address {}", vm.next_instr());
+            cs.status = format!("stopped {}", vm.next_instr());
             break;
         }
         if max_steps.is_some_and(|max| steps >= max) {
             eprintln!("Step limit reached at address {} after {} steps", vm.next_instr(), steps);
+            cs.status = format!("steplimit {}", vm.next_instr());
             break;
         }
         steps += 1;
+        cs.steps = steps;
         let instr_word = vm.memory.get(vm.next_instr()).unwrap();
         let pc_before = vm.next_instr();
         let current_operator = extract_op_metadata(instr_word);
@@ -125,7 +183,9 @@ fn trace_execution(
                 {
                     eprintln!(
                         "Operator breakpoint triggered - Pass: {}, Procedure: {}, Operator: {}",
-                        current_operator.pass, current_operator.procedure, current_operator.operator
+                        current_operator.pass,
+                        current_operator.procedure,
+                        current_operator.operator
                     );
                     print_memory_ranges(vm, print_memory);
                     return;
@@ -133,12 +193,38 @@ fn trace_execution(
             }
         }
 
-        match vm.step() {
+        let step = vm.step();
+        if cs.on {
+            let e = cs.map.entry((instr_word.get_bits(48..64) as u16, pc_before)).or_insert([0; 4]);
+            e[0] += 1;
+            if let Ok(r) = &step {
+                match r.instruction {
+                    Instruction::Comp { c, .. }
+                    | Instruction::CompWord { c, .. }
+                    | Instruction::CompMod { c, .. } => {
+                        if vm.next_instr() == c as u16 && c as u16 != pc_before + 1 {
+                            e[1] += 1
+                        } else {
+                            e[2] += 1
+                        }
+                        e[3] = c as u64;
+                    }
+                    _ => {}
+                }
+            }
+        }
+        match step {
             Ok(step_result) => {
                 if trace_instructions {
                     match step_result.write {
-                        Some(w) => println!("I {:4} {:010x} {:?} W {} {:010x}", pc_before, instr_word, step_result.instruction, w.address, w.new_value),
-                        None => println!("I {:4} {:010x} {:?}", pc_before, instr_word, step_result.instruction),
+                        Some(w) => println!(
+                            "I {:4} {:010x} {:?} W {} {:010x}",
+                            pc_before, instr_word, step_result.instruction, w.address, w.new_value
+                        ),
+                        None => println!(
+                            "I {:4} {:010x} {:?}",
+                            pc_before, instr_word, step_result.instruction
+                        ),
                     }
                 }
                 if let Some(ref output) = step_result.printer_output {
@@ -179,6 +265,7 @@ fn trace_execution(
 
                     if back_jumps.get(&vm.next_instr()) == Some(&hash) {
                         eprintln!("InfiniteLoop");
+                        cs.status = format!("loop {}", vm.next_instr());
                         print_memory_ranges(vm, print_memory);
                         return;
                     }
@@ -190,6 +277,7 @@ fn trace_execution(
             }
             Err(e) => {
                 eprintln!("{e:?}");
+                cs.status = format!("error {} {:?}", pc_before, e).replace('\n', " ");
                 if let Ok(next) = vm.memory.get(vm.next_instr()) {
                     match Instruction::from_bytes(next) {
                         Ok(instr) => eprintln!("{}", instr),
@@ -261,6 +349,7 @@ fn main() {
             opt.no_trace,
             opt.max_steps,
             opt.trace_instructions,
+            opt.coverage.as_deref(),
         ),
     }
 
