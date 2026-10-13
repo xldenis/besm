@@ -1,0 +1,48 @@
+# Block β filled up to its last cells.
+
+xfail = "compile: control stop, stopped at 845 (PP-1-2 op 68, MP-2 op 38), not the end of IV-PP-3 (passes once IV-PP-3 is in)"
+
+program = '''
+1. Variable Addresses
+
+(x) Block x (11 cells)
+
+<x_l> = 1.l
+<x_ll> = -1.l + 11
+
+(e) Block e (1 cells)
+
+<e_ii> = 1.i
+
+(g) Block g (10 cells)
+
+<g_kl> = -1.k + 1.l + 8
+<g_il> = 1.i + 1.l
+<g_jj> = 0
+
+2. Parameters
+
+l : l_in = 1, l_fin = 2
+k : k_in = 0, b < z
+i : i_in = 0, h |<| d
+
+3. List of Constants and Variable Quantities
+
+0, 1, 2, 9, u, h, d, b, z
+
+4. Logical Scheme
+
+[i 9 => z; [k b + 1 => b; [l g_kl => u; g_il - (1 - x_l) => u; e_ii => x_ll; g_jj => u;]]] stop
+'''
+
+[expect.values]
+u = 0
+h = 0
+d = 0
+b = 9
+z = 9
+
+[expect.blocks]
+x = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+e = [0]
+g = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]

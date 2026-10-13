@@ -1,0 +1,26 @@
+# i_fin changed in the loop body.
+
+xfail = "s: expected 2, got 0 (passes once I-PP-3 is in)"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+i : i_in = 0, i_fin = n
+
+3. List of Constants and Variable Quantities
+
+0, 1, 2, 5, n, s
+
+4. Logical Scheme
+
+5 => n; 0 => s; [i s + 1 => s; 2 => n]; stop
+'''
+
+[expect.values]
+s = 2

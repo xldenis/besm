@@ -1,0 +1,36 @@
+# Jump out of a loop whose instructions are restored at its end.
+
+xfail = "book: restoration of instructions depending on higher-order parameters happens only at the normal end of the loop; leaving it by a jump skips it"
+
+program = '''
+1. Variable Addresses
+
+(t) Block t (7 cells)
+
+<t_i> = 0
+<t_l> = -1.l + 8
+
+(w) Block w (4 cells)
+
+<w_mk> = 1.k
+
+2. Parameters
+
+l : l_in = 2, l_fin = 3
+k : k_in = 0, k_fin = j
+j : j_in = 0, j_fin = 5
+
+3. List of Constants and Variable Quantities
+
+0, 1, 2, 3, 5
+
+4. Logical Scheme
+
+1 => t_i; [j [k [l t_l => w_mk; /0101;] L0101]] stop
+'''
+
+[expect.values]
+
+[expect.blocks]
+t = [1, 0, 0, 0, 0, 0, 0]
+w = [0, 0, 0, 0]

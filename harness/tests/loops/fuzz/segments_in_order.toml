@@ -1,0 +1,24 @@
+# P with segments not in increasing order.
+
+xfail = "run: expected stopped, got InvalidInstruction(0) / (invalid instruction: 0000000000000000)"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+0, 1, 2, 3, 4, g, r
+
+4. Logical Scheme
+
+0 => g; P(g, 0101; 0103 / [1, 1] 0102 / (-∞, 4)); L0101 1 => r; /0104; L0102 2 => r; /0104; L0103 3 => r; L0104 stop
+'''
+
+[expect.values]
+r = 1

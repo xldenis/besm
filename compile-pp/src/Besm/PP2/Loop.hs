@@ -12,7 +12,7 @@ import Besm.Assembler.Syntax
 
 cellU = Unknown "U"
 cellV = Unknown "V"
-cellS = Unknown "S"
+cellS = Unknown "builder"
 
 gammaBuilder = Unknown "builder"
 gammaCounter = Unknown "ɣ-counter"
@@ -53,23 +53,21 @@ pp2_1 = do
   extern "selected"
 
   parameterSelect <- local ",TN _ parameter-info" $ Template (TN zero (var "parameter-info") UnNormalized)
-  normTemplate <- local "I _ 0001" (Template (I zero zero zero Normalized))
-  incrTemplate <- local "+ _ 1081 _" (Template (Add zero unity zero UnNormalized))
+  normTemplate <- local ",I _ _ 0001" (Template (I zero zero (Absolute 0x001) UnNormalized))
+  incrTemplate <- local "+ _ 1081 _" (Template (Add zero unity zero Normalized))
 
-  local "+ _ 0001 _" $ Template (Add zero (addr 1) zero UnNormalized)
-  local "+ 0001 0002" $ Template (Add (addr 1) (addr 2) zero UnNormalized)
-  local "x _ _ 0002" $ Template (Mult zero zero (addr 2) UnNormalized)
-  local "+ 0001 _ _" $ Template (Add (addr 1) zero zero UnNormalized)
-  local "x _ _ 0001" $ Template (Mult zero zero (addr 1) UnNormalized)
-  local ",TN _ firstHalf" $ Template (TN zero (wm `offAddr` 0) UnNormalized)
+  local "+ _ 0001 _" $ Template (Add zero (addr 1) zero Normalized)
+  local "+ 0001 0002" $ Template (Add (addr 1) (addr 2) zero Normalized)
+  local "x _ _ 0002" $ Template (Mult zero zero (addr 2) Normalized)
+  local "+ 0001 _ _" $ Template (Add (addr 1) zero zero Normalized)
+  local "x _ _ 0001" $ Template (Mult zero zero (addr 1) Normalized)
+  extern "ugh-1"
 
-  cellT <- local "t" Cell
-  shiftedI <- local "i-shifted" Cell
+  let cellT = Absolute 0x0003
+  let shiftedI = Absolute 0x0004
   parameterInfo <- local "parameter-info" Cell
   normalizeInstr <- global "norm-instruction" Cell
   incrInstr <- global "incr-instruction" Cell
-
-  local "S" Cell
 
   -- Intermediate values used to build up instructions
 
@@ -124,8 +122,8 @@ pp2_1 = do
 
       -- Form instructions
 
+      ai normTemplate shiftedI normalizeInstr -- ,I "i" _ 0001
       -- these instructions seem wrong!
-      ai normTemplate shiftedI normalizeInstr -- I _ 0001
       ai incrTemplate shiftedI incrInstr -- + _ 1081 _
       ai incrInstr counterI incrInstr
 
@@ -158,7 +156,7 @@ pp2_1 = do
     └─────┴──────┴──────┴──────┘
     -}
     operator 3 $ do
-      compWord selected shiftedI (op 4) (op 2)
+      compWord selected shiftedI (op 2) (op 4)
 
   {-
   Op. 4 transfers the address of the open-parentheses of the loop to the
@@ -176,7 +174,7 @@ pp2_1 = do
   operator 4 $ mdo
     bitAnd parameterInfo firstAddr iin
     shift iin (right 22) iinShifted
-    sub' counterK one parenCode
+    tN' counterK parenCode
 
     chain (op 5)
   {-
@@ -240,9 +238,10 @@ pp2_1 = do
   -}
   let mkCmp = Absolute 0x14
   let builtComp = Unknown "built-comp"
+  let baseComp = Absolute 0x0002
 
   operator 10 $ do
-    ce' shiftedI mkCmp builtComp
+    ce' shiftedI mkCmp baseComp
 
   {-
   Op. 11 comparing code i_fin with quantity V_f, verifies if i_fin is
@@ -253,8 +252,8 @@ pp2_1 = do
 
   operator 11 $ do
     bitAnd parameterInfo secondAddr ifin
-    shift ifin (right 11) ifin
-    comp ifin vf (op 13) (op 12)
+    shift ifin (right 11) cellS
+    comp cellS vf (op 13) (op 12)
 
   {-
   Op. 12 completes the comparison instruction for the case of i_fin independent
@@ -264,8 +263,7 @@ pp2_1 = do
   -}
 
   operator 12 $ do
-    shift ifin (left 11) ifin     -- Move ifin to second address position
-    ai builtComp ifin builtComp
+    ai baseComp ifin builtComp
 
     cccc (Procedure "MP-2" (op 4))
 
@@ -278,10 +276,17 @@ pp2_1 = do
   and transfers them to block alpha.
   -}
   operator 13 $ do
+    shift ifin (left 11) ifin
+
     tN' zero gammaBuilder
     clcc gammaTransfer
 
     tN' gammaCounter cellT
+
+    shift cellT (left 11) builtComp
+    ai baseComp builtComp builtComp
+
+    callRtc (op 15) (op 32)
 
     cccc (Procedure "MP-2" (op 4))
   {-
@@ -290,7 +295,7 @@ pp2_1 = do
 
   operator 14 $ do
     shift parameterInfo (left 11) builtComp
-    addE builtComp parameterInfo builtComp
+    addE' builtComp parameterInfo builtComp
     cccc (Procedure "MP-2" (op 4))
 
   {-
@@ -336,7 +341,7 @@ pp2_1 = do
 
   let firstHalf = wm `offAddr` 0
   let secondHalf = wm `offAddr` 1
-  let firstParamSelect = Unknown ",TN _ firstHalf"
+  let firstParamSelect = Unknown "ugh-1"
 
   operator 15 $ mdo
     ai firstParamSelect iSigma mkFirstHalf -- ,TN _ firstHalf
@@ -385,7 +390,7 @@ pp2_1 = do
   and sets it in the standard cell S.
   -}
   operator 19 $ do
-    ce j (Absolute 0x14) cellS
+    ce' j' (Absolute 0xC) cellS
 
     chain (op 32)
 
@@ -400,7 +405,7 @@ pp2_1 = do
   -}
   operator 20 $ do
     ai i0 j cellS
-    ce cellS (Absolute 0x1) cellS
+    ce' cellS (Absolute 0x1) cellS
 
     chain (op 32)
   {-
@@ -414,7 +419,7 @@ pp2_1 = do
   -}
   operator 21 $ do
     ai a j cellS
-    ce cellS (Absolute 0x3) cellS
+    ce' cellS (Absolute 0x3) cellS
 
     chain (op 22)
 
@@ -434,7 +439,8 @@ pp2_1 = do
   let b = wm `offAddr` 7
 
   operator 23 $ do
-    shift iSigma (left 22) b
+    bitAnd firstHalf thirdAddr b
+    shift b (left 22) b
 
     chain (op 24)
 
@@ -460,8 +466,8 @@ pp2_1 = do
   and sets it in cell S.
   -}
   operator 26 $ do
-    ai j k cellS
-    ce cellS (Absolute 1) cellS
+    ai j' k cellS
+    ce' cellS (Absolute 1) cellS
 
     chain (op 22)
 
@@ -518,7 +524,7 @@ pp2_1 = do
     ai template1 alphaBuilder alphaBuilder -- x _ _ 0001
     clcc alphaTransfer
 
-    ai template2 a cellS -- + 0001 _ _
+    ai template2 k cellS -- + 0001 _ _
     chain (op 22)
 
   {-
@@ -568,7 +574,7 @@ pp2_1 = do
   let template5 = Unknown "+ _ 0001 _"
 
   operator 31 $ do
-    add' unity cellS cellS
+    ai cellS one cellS
 
     clcc alphaTransfer
 
@@ -582,6 +588,6 @@ pp2_1 = do
   -}
 
   operator 32 $ do
-    add' cellS cellT cellS
+    ai cellS cellT cellS
     clcc alphaTransfer
     retRTC

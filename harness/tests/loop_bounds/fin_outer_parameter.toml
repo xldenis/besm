@@ -1,0 +1,27 @@
+# Inner j_fin given by the outer parameter.
+
+xfail = "run: expected stopped, got InvalidInstruction(0) / (invalid instruction: 0000000000000000) (passes once I-PP-3 is in)"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+j : j_in = 0, j_fin = i
+i : i_in = 0, i_fin = 3
+
+3. List of Constants and Variable Quantities
+
+0, 1, 3, c
+
+4. Logical Scheme
+
+0 => c; [i [j c + 1 => c]]; stop
+'''
+
+[expect.values]
+c = 4

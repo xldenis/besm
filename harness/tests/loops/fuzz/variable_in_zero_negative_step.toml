@@ -1,0 +1,31 @@
+# Variable i_in = 0 with a negative step.
+
+xfail = "book limit: i_in coded != 0000 (a parameter that is 0 at run time) with a negative step: the ,Xa/,Xb formation (p. 155) needs i_in >= 1"
+
+program = '''
+1. Variable Addresses
+
+(a) Block a (1 cells)
+
+<a_kl> = -1.l
+
+2. Parameters
+
+l : l_in = k, l_fin = 1
+k : k_in = 0, u |<| o
+
+3. List of Constants and Variable Quantities
+
+0, 1, u, o
+
+4. Logical Scheme
+
+[k [l 1 => a_kl;]] stop
+'''
+
+[expect.values]
+u = 0
+o = 0
+
+[expect.blocks]
+a = [1]
