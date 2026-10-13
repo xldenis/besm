@@ -26,6 +26,7 @@ import qualified Besm.Syntax.NonStandard as NS
 import Data.Bits (bit, setBit, (.|.))
 import Data.Digits (digits)
 import Data.Text (Text)
+import qualified Data.Text
 import Text.Printf
 
 import Data.Foldable
@@ -336,8 +337,14 @@ encodeLoopParams pa (LP{..}) =
 blockP :: QuantityAddresses -> [ParameterInfo] -> [BV 39]
 blockP qa = map (encodeParameter qa)
 
-encodeParameter qa (InFin{..}) = buildInstruction (BV.zero knownNat) (quantityOffsetBits qa inP) (quantityOffsetBits qa finP) (BV.zero knownNat)
-encodeParameter qa (CharacteristicLoop{..}) = buildInstruction (getCode theta) (quantityOffsetBits qa inP) (quantityOffsetBits qa loopA) (quantityOffsetBits qa loopB)
+encodeParameter qa (InFin{..}) = buildInstruction (BV.zero knownNat) (initialValueBits qa inP) (quantityOffsetBits qa finP) (BV.zero knownNat)
+encodeParameter qa (CharacteristicLoop{..}) = buildInstruction (getCode theta) (initialValueBits qa inP) (quantityOffsetBits qa loopA) (quantityOffsetBits qa loopB)
+
+-- | A zero initial value is coded 0000.
+initialValueBits :: QuantityAddresses -> Quantity -> BV 11
+initialValueBits qa q
+  | unQ q == Data.Text.pack "0" = BV.zero knownNat
+  | otherwise = quantityOffsetBits qa q
 
 {-
   Block C: Constants
