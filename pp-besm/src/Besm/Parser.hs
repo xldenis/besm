@@ -438,7 +438,11 @@ nonStandard =
 schemaExpr :: Parser SchemaExpr
 schemaExpr = makeExprParser baseTerm schemaOpTable
  where
-  baseTerm = Primitive . C <$> integer <|> (symbol "Form" *> (Form <$> quantity)) <|> Primitive . V <$> variable
+  baseTerm =
+    Paren <$> parens schemaExpr
+      <|> Primitive . C <$> integer
+      <|> (symbol "Form" *> (Form <$> quantity))
+      <|> Primitive . V <$> variable
 
 schemaOpTable :: [[Operator Parser SchemaExpr]]
 schemaOpTable =

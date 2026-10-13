@@ -104,6 +104,7 @@ data SchemaExpr
   | Mod SchemaExpr
   | Sqrt SchemaExpr
   | Cube SchemaExpr
+  | Paren SchemaExpr
   deriving (Show, Eq)
 
 data Quantity = V Variable | C Int
@@ -274,6 +275,10 @@ prettyExp (Add l r) = prettyExp l <+> pretty "+" <+> prettyExp r
 prettyExp (Minus l r) = prettyExp l <+> pretty "-" <+> prettyExp r
 prettyExp (Primitive var) = prettyQuantity var
 prettyExp (Form var) = pretty "Form" <+> prettyQuantity var
+prettyExp (Paren e) = parens (prettyExp e)
+prettyExp (Mod e) = pretty "mod" <+> prettyExp e
+prettyExp (Sqrt e) = pretty "sqrt" <+> prettyExp e
+prettyExp (Cube e) = prettyExp e <> pretty "^3"
 
 prettyOpSign = pretty . toHex . fromOperatorSign
  where

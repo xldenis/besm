@@ -304,10 +304,10 @@ lowerParameters = map lowerParameter
 lowerSchema :: S.LogicalSchema -> [Operator]
 lowerSchema (S.Loop var ls) = LoopOpen (QA $ T.singleton var) : lowerSchema ls ++ [LoopClose]
 lowerSchema (S.Seq lss) = concatMap lowerSchema lss
-lowerSchema (S.Assign exp var) = lowerExp exp ++ [Arith Assign, Parameter (lowerVariable var)]
+lowerSchema (S.Assign exp var) = lowerFormula exp ++ [Arith Assign, Parameter (lowerVariable var)]
 lowerSchema (S.LogicalOperator var op ranges) = [LogicalOperator (lowerLogicalOperator var op ranges)]
 lowerSchema (S.OpLabel op) = [OperatorSign (lowerOpSign op)]
-lowerSchema (S.Print exp) = lowerExp exp ++ [Arith Print]
+lowerSchema (S.Print exp) = lowerFormula exp ++ [Arith Print]
 lowerSchema (S.NS op a b c) = [NS op a b c]
 -- ; is a purely syntactic construct that is parsed solely for prettyprinting purposes
 lowerSchema S.Semicolon = []
@@ -356,6 +356,26 @@ lowerExp (S.Form v) = [Arith TransformToDecimal, Parameter (lowerQuantity v)]
 lowerExp (S.Mod v) = Arith Mod : lowerExp v
 lowerExp (S.Sqrt v) = Arith SquareRoot : lowerExp v
 lowerExp (S.Cube v) = lowerExp v ++ [Arith Cube] -- x^3 is written after its operand
+lowerExp (S.Paren v) = [Arith LParen] ++ lowerExp v ++ [Arith RParen]
+
+-- | Groups runs of k >= 2 parentheses into one multiple parenthesis (02 k or 06 k).
+lowerFormula :: S.SchemaExpr -> [Operator]
+lowerFormula = groupParens . lowerExp
+ where
+  groupParens (Arith LParen : rest) = runOf isL NLParen LParen rest
+  groupParens (Arith RParen : rest) = runOf isR NRParen RParen rest
+  groupParens (o : rest) = o : groupParens rest
+  groupParens [] = []
+
+  runOf p multiple single rest =
+    let (more, rest') = span p rest
+        k = 1 + length more
+     in (if k == 1 then Arith single else Arith (multiple (fromIntegral k))) : groupParens rest'
+
+  isL (Arith LParen) = True
+  isL _ = False
+  isR (Arith RParen) = True
+  isR _ = False
 
 lowerConstants = map lowerConstant
  where
