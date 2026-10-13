@@ -53,7 +53,7 @@ pp2_1 = do
   extern "selected"
 
   parameterSelect <- local ",TN _ parameter-info" $ Template (TN zero (var "parameter-info") UnNormalized)
-  normTemplate <- local "I _ 0001" (Template (I zero zero zero Normalized))
+  normTemplate <- local ",I _ _ 0001" (Template (I zero zero (Absolute 0x001) UnNormalized))
   incrTemplate <- local "+ _ 1081 _" (Template (Add zero unity zero Normalized))
 
   local "+ _ 0001 _" $ Template (Add zero (addr 1) zero UnNormalized)
@@ -124,8 +124,8 @@ pp2_1 = do
 
       -- Form instructions
 
+      ai normTemplate shiftedI normalizeInstr -- ,I "i" _ 0001
       -- these instructions seem wrong!
-      ai normTemplate shiftedI normalizeInstr -- I _ 0001
       ai incrTemplate shiftedI incrInstr -- + _ 1081 _
       ai incrInstr counterI incrInstr
 
