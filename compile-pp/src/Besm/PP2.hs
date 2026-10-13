@@ -191,7 +191,7 @@ mp2 = do
   let selectTemplate = Unknown "select-template"
   let shiftTemplate = Unknown "shift-template"
 
-  local "select-loop-end" (Template (LogMult (var "selected") (var "addr-selectors" `offAddr` 2) cellJ))
+  local "select-loop-end" (Template (LogMult (var "selected") (var "addr-selectors" `offAddr` 3) cellJ)) -- points one past the masks
 
   let outerloopEnd = Unknown "select-loop-end"
 
