@@ -1,7 +1,5 @@
 # An operator number just before ']' (table-2.pp style).
 
-xfail = "pp-besm: Segment ranges are not yet implemented in Lower.hs"
-
 program = '''
 1. Variable Addresses
 

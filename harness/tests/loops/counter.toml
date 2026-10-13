@@ -1,7 +1,5 @@
 # A loop with i_in = 0, i_fin = 5 runs 5 times (i_fin is exclusive).
 
-xfail = "loop markers (open-parenthesis words) left in block K; executing one traps"
-
 program = '''
 1. Variable Addresses
 

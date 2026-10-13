@@ -1,7 +1,5 @@
 # /-N calls operator N as a sub-routine and \- returns.
 
-xfail = "pp-besm: /N consumes the '/' of /-N so calls never parse, and \\- (JCC) is not lowered"
-
 program = '''
 1. Variable Addresses
 

@@ -131,22 +131,29 @@ pp3_1 = do
   cellC <- local "C" Cell
 
   currentInstr <- local "currentInstr" Cell
-  local "0x18" (Raw 0x18)
 
   counterK' <- local "counterK'" Cell
   fetchK <- local "fetchK" Cell
+  k0A1 <- local "K0 in A1" Cell
+  delta <- local "delta" Cell
+  target <- local "target" Cell
+  start <- local "start" Cell
+  local "I-PP-3 deltaK" Cell
   let finalK = counterKlast
 
-  maTemplate <- global "maTemplate" (Template (Ma zero zero zero))
-  mbTemplate <- global "mbTemplate" (Template (Mb zero))
+  -- op codes of Ma and Mb
+  maCode <- local "Ma code" (Val 0x16)
+  mbCode <- local "Mb code" (Val 0x17)
 
   -- Probably need to make cellA global for this to work
   selTemplate <- local "sel_template" (Template $ TN (Absolute 1) currentInstr UnNormalized)
-  transTemplate <- local "trans_template" (Template $ TN cellA (Absolute 1) UnNormalized)
-  local "all-but-third" (Raw $ 0b1_11_1111_1111 `B.shift` 22 B..|. 0b1_11_1111_1111 `B.shift` 11)
-  local "all-but-first" (Raw $ 0b1_11_1111_1111 `B.shift` 11 B..|. 0b1_11_1111_1111)
-  local "all-but-second" (Raw $ 0b1_11_1111_1111 `B.shift` 22 B..|. 0b1_11_1111_1111)
+  transTemplate <- local "trans_template" (Template $ TN currentInstr (Absolute 1) UnNormalized)
+  -- masks for replacing one address of an instruction
+  local "all-but-third" (Raw $ 0b11_1111 `B.shift` 33 B..|. 0b1_11_1111_1111 `B.shift` 22 B..|. 0b1_11_1111_1111 `B.shift` 11)
+  local "all-but-first" (Raw $ 0b11_1111 `B.shift` 33 B..|. 0b1_11_1111_1111 `B.shift` 11 B..|. 0b1_11_1111_1111)
+  local "all-but-second" (Raw $ 0b11_1111 `B.shift` 33 B..|. 0b1_11_1111_1111 `B.shift` 22 B..|. 0b1_11_1111_1111)
 
+  scanTemplate <- local "scanTemplate" (Template $ TN (Absolute 1) fetchK UnNormalized)
   local "transferTemplate" (Template $ TN zero (var "fetchK") UnNormalized)
 
   local "B" Cell
@@ -154,6 +161,8 @@ pp3_1 = do
   local "0200"   (Raw $ unsafeFromBesmAddress "0200")
   local "1200"   (Raw $ unsafeFromBesmAddress "1200")
   local "1000"   (Raw $ unsafeFromBesmAddress "1000")
+  local "0100"   (Raw $ unsafeFromBesmAddress "0100")
+  local "019F"   (Raw $ unsafeFromBesmAddress "019F")
 
 
   let k0 = header `offAddr` 4
@@ -161,12 +170,10 @@ pp3_1 = do
   Op. 1 sends K0 to counter K, in which is fixed the address of the last instruction selected from block K.
   -}
   operator 1 $ do
-    shift k0 (left 22) counterK
-    -- weirdly they end up flipped, and this screws everythign up
-    -- currently there's an off-by-one on these constants that *only* seems to affect these constants.
-    -- unclear why.
-    ai selTemplate counterK (op 46)  -- Form selection command
-    ai transTemplate finalK (op 47)  -- Form transmission command
+    shift k0 (left 22) k0A1
+    ai selTemplate k0A1 (op 46)  -- Form selection command
+    -- transfer beginning at K0 + 1
+    ai transTemplate k0 (op 47)  -- Form transmission command
     tN' k0 counterK
     chain (op 2)
 
@@ -184,9 +191,11 @@ pp3_1 = do
 
   Loop markers and operator signs have opcode 0 (stripped by PP1).
   -}
-  operator 3 $ do
-    tExp' currentInstr cellC  -- extract opcode
-    compWord zero cellC (op 12) (op 4)  -- if opcode == 0, it's a marker
+  operator 3 $ mdo
+    tExp currentInstr cellC
+    comp zero cellC (op 4) next
+    next <- compMod currentInstr one (op 4) (op 12)
+    pure ()
   {-
 
   Op. 4 in the case of selection of instructions Ma or Mb transfers control
@@ -195,8 +204,8 @@ pp3_1 = do
   -}
 
   operator 4 $ mdo
-    comp currentInstr mbTemplate (op 10) next
-    next <- comp currentInstr maTemplate (op 10) (op 5)
+    comp cellC maCode (op 5) next
+    next <- comp mbCode cellC (op 5) (op 10)
     pure ()
 
   {-
@@ -205,7 +214,7 @@ pp3_1 = do
   -}
   operator 5 $ do
     bitAnd currentInstr firstAddr cellA
-    shift cellA (right 22) cellA -- original code uses a shiftall? but that seems unnecessary / wrong?
+    shift' cellA (right 22) cellA
     chain (op 6)
   {-
 
@@ -223,11 +232,11 @@ pp3_1 = do
 
   -}
   operator 7 $ do
-    shift cellA (left 22) cellA
+    shift' cellA (left 22) cellA
     bitAnd currentInstr (var "all-but-first") currentInstr
     ai currentInstr cellA currentInstr
     bitAnd currentInstr secondAddr cellA
-    shift cellA (left 11) cellA
+    shift cellA (right 11) cellA
     chain (op 8)
   {-
 
@@ -281,6 +290,8 @@ pp3_1 = do
 
   -}
   operator 13 $ do
+    ai (op 46) oneFirstAddr (op 46)
+    ai (op 47) one (op 47)
     comp (counterK) (counterKlast) (op 2) (op 14)
   {-
 
@@ -294,6 +305,9 @@ pp3_1 = do
 
   -}
   operator 14 $ do
+    -- reset the selection and transfer instructions to K0 + 1
+    ai selTemplate k0A1 (op 46)
+    ai transTemplate k0 (op 47)
     tN' k0 counterK 
     chain (op 15)
   {-
@@ -311,8 +325,9 @@ pp3_1 = do
 
   -}
   operator 16 $ mdo 
-    comp currentInstr mbTemplate (op 17) next
-    next <- comp currentInstr maTemplate (op 22) (op 17)
+    tExp currentInstr cellC
+    comp cellC maCode (op 17) next
+    next <- comp mbCode cellC (op 17) (op 22)
     pure ()
   {-
 
@@ -320,8 +335,12 @@ pp3_1 = do
 
   -}
   operator 17 $ do
+    empty
+    empty
+    empty
     bitAnd currentInstr firstAddr cellA
-    shift cellA (right 22) cellA
+    shift' cellA (right 22) cellA
+    empty
     chain (op 18) 
   {-
 
@@ -337,7 +356,8 @@ pp3_1 = do
 
   -}
   operator 19 $ do
-    shift cellA (left 22) cellA
+    shift' cellA (left 22) cellA
+    empty
     bitAnd currentInstr (var "all-but-first") currentInstr
     ai currentInstr cellA currentInstr
     bitAnd currentInstr secondAddr cellA
@@ -359,7 +379,7 @@ pp3_1 = do
 
   operator 21 $ do
     shift cellA (left 11) cellA
-    bitAnd currentInstr (var "all-but-first") currentInstr
+    bitAnd currentInstr (var "all-but-second") currentInstr
     ai currentInstr cellA currentInstr
     chain (op 22)
   {-
@@ -394,6 +414,8 @@ pp3_1 = do
 
   -}
   operator 25 $ do
+    ai (op 46) oneFirstAddr (op 46)
+    ai (op 47) one (op 47)
     comp counterK counterKlast (op 15) (op 26)
   {-
 
@@ -406,7 +428,12 @@ pp3_1 = do
 
   -}
   operator 26 $ do
-    ai k0 one (var "trueAddresses") -- "K_1*" is somewhere in the header
+    -- K0* = C_f - V_f, K1* = K0* + 1
+    sub' (header `offAddr` 3) (header `offAddr` 1) (var "trueAddresses")
+    sub' (var "trueAddresses") k0 (var "I-PP-3 deltaK")
+    ai (var "trueAddresses") one (var "trueAddresses")
+    ai selTemplate k0A1 (op 46)
+    ai transTemplate k0 (op 47)
     tN' k0 counterK
     chain (op 27)
   {-
@@ -416,7 +443,7 @@ pp3_1 = do
   -}
   operator 27 $ do 
     clcc (op 46)
-    ai counterK unity counterK -- inferred
+    ai counterK one counterK
     chain (op 28)
 
   {-
@@ -425,9 +452,12 @@ pp3_1 = do
 
   Loop markers and operator signs have opcode 0 (stripped by PP1).
   -}
-  operator 28 $ do
-    tExp' currentInstr cellC  -- extract opcode
-    compWord zero cellC (op 30) (op 29)  -- if opcode == 0, it's a marker
+  operator 28 $ mdo
+    -- marker test
+    tExp currentInstr cellC
+    comp zero cellC (op 29) next
+    next <- compMod currentInstr one (op 29) (op 30)
+    pure ()
   {-
 
   Op. 29 sends the instruction back to the programme and adds unity to the special counter of true instruction addresses.
@@ -435,6 +465,7 @@ pp3_1 = do
   -}
   operator 29 $ do
     clcc (op 47)
+    ai (op 47) one (op 47)
     ai (var "trueAddresses") one (var "trueAddresses")
     chain (op 32)
   {-
@@ -452,7 +483,7 @@ pp3_1 = do
 
   -}
   operator 31 $ do
-    -- todo
+    callRtc printSubroutine_03a4 printEntry_039c
     chain (op 32)
   {-
 
@@ -460,15 +491,17 @@ pp3_1 = do
 
   -}
   operator 32 $ do
-    comp counterK counterKlast (op 28) (op 33) -- inferred
+    ai (op 46) oneFirstAddr (op 46)
+    comp counterK counterKlast (op 27) (op 33)
   {-
 
   Op. 33 calculates and sets the cell 000C the new value of K_f, changed through elimination of the open-parentheses of loops and signs of operator numbers.
 
   -}
   operator 33 $ do
-    -- unclear why we should decrement here.
-    -- sub' (var "trueAddresses") one counterKlast
+    --  K_f = (K' + ΔK) - ΔK - 1
+    sub' (var "trueAddresses") (var "I-PP-3 deltaK") counterKlast
+    sub' counterKlast one counterKlast
     cccc (Procedure "MP-3" (op 2)) 
 
   {-
@@ -482,7 +515,9 @@ pp3_1 = do
 
   -}
   operator 34 $ mdo
-    comp cellA (var "1200") exit (op 35)
+    -- operator numbers are coded 0100-019F
+    comp cellA (var "0100") exit next
+    next <- comp (var "019F") cellA exit (op 35)
     exit <- jcc
     pure ()
   {-
@@ -492,10 +527,9 @@ pp3_1 = do
   -}
   operator 35 $ do
     shift' cellA (left 22) cellB
-    empty -- ???
-    shift counterK (left 22) counterK'
-    ai (var "transferTemplate") counterK (op 36) -- todo: unclear if it should be counter k
-    tN' k0 counterK'
+    empty
+    ai scanTemplate k0A1 (op 36)
+    ai k0 one counterK'
     chain (op 36)
   {-
 
@@ -522,19 +556,14 @@ pp3_1 = do
   Op. 38 obtains the code of the relative address equal to 0200 + |(C.K') - (C.K)| for the positive relative address and 1200 + |(c.K') - (c.K)| for negative.
 
   -}
-  operator 38 $ mdo
-    cell_0001 <- local "cell_0001" Cell -- todo: figure out which cell i can safely use here
-    sub' counterK' counterK cell_0001
-    -- shift cell_0001 (left 22) cell_0001
-
-    comp zero cell_0001 pos neg
-
-    pos <- block $ do
-      ai cell_0001 (var "0200") cell_0001
-      jcc
-    neg <- tMod' cell_0001 cell_0001
-    ai cell_0001 (var "1200") cell_0001
-    jcc 
+  operator 38 $ do
+    -- Δ = (c.K') - (c.K), its sign moved to the 11th place of A3
+    sub' counterK' counterK cellA
+    shift cellA (left 22) cellA
+    shift' cellA (right 22) cellA
+    empty
+    ai cellA (var "0200") cellA
+    jcc
   {-
 
   Operators 39 - 45 constitute the sub-routine changing the relative addresses.
@@ -550,7 +579,7 @@ pp3_1 = do
   operator 39 $ mdo
     comp cellA (var "0200") exit cont
     cont <- comp cellA (var "1000") (op 40) cont2
-    cont2 <- comp (var "1200") cellA (op 40) exit
+    cont2 <- comp cellA (var "1200") exit (op 40)
     exit <- jcc 
     pure ()
   {-
@@ -558,15 +587,24 @@ pp3_1 = do
   Op. 40 clears counter K' and standard cell B.
 
   -}
-  operator 40 $ do 
-    -- tN' zero counterK'
-    tN' zero cellB
-    tN' (var "transferTemplate") (op 41)
-    -- rather than performing a comparison between K' and delta we just decrement delta and compare against zero. 
-    -- this is what appears to be done in op 27 of the source.
-    tMod' cellA counterK' 
-
-    chain (op 41)
+  operator 40 $ mdo
+    sub' cellA (var "0200") delta
+    shift' delta (left 22) delta
+    empty
+    shift delta (right 22) delta
+    add' counterK delta target
+    shift counterK (left 22) start
+    comp counterK target common backward
+    backward <- block $ do
+      shift target (left 22) start
+      chain common
+    common <- block $ do
+      ai (var "transferTemplate") start (op 41)
+      tMod' delta delta
+      tN' zero counterK'
+      tN' zero cellB
+      chain (op 41)
+    pure ()
   {-
 
   Op. 41 selects the next instruction from the part of the programme located between the instruction with the given relative address and the instruction containing this relative address and adds unity to counter K'.
@@ -574,16 +612,19 @@ pp3_1 = do
   -}
   operator 41 $ do
     empty
-    sub' counterK' one counterK'
-    tExp' fetchK cellC
+    ai counterK' one counterK'
+    tExp fetchK cellC
     chain (op 42)
   {-
 
   Op. 42 determines the case of selection of an open-parenthesis of a loop or the sign of an operator number, transferring control to op. 43
 
   -}
-  operator 42 $ do
-    comp (var "0x18") cellC (op 42) (op 44) 
+  operator 42 $ mdo
+    -- marker test
+    comp zero cellC (op 44) next
+    next <- compMod fetchK one (op 44) (op 43)
+    pure ()
   {-
 
   Op. 43 which adds 1 to cell B.
@@ -591,7 +632,6 @@ pp3_1 = do
   -}
   operator 43 $ do
     ai cellB one cellB
-    ai (op 41) oneFirstAddr (op 41)
     chain (op 44)
   {-
 
@@ -599,7 +639,8 @@ pp3_1 = do
 
   -}
   operator 44 $ do
-    comp zero counterK' (op 41) (op 45)
+    ai (op 41) oneFirstAddr (op 41)
+    comp counterK' delta (op 41) (op 45)
 
   {-
 
@@ -607,9 +648,7 @@ pp3_1 = do
 
   -}
   operator 45 $ do
-    -- do we need to do anything here?
-    -- maybe the delta logic used in op 40 i actually incorrect?
-    tN' cellB cellA
+    sub' cellA cellB cellA
     jccChain (op 46)
   {-
 

@@ -1,7 +1,5 @@
 # a - b and b - a are not merged.
 
-xfail = "run: expected stopped, got InvalidInstruction(4882169856) / (invalid instruction: 0000000123000000) (passes once I-PP-3 is in)"
-
 program = '''
 1. Variable Addresses
 

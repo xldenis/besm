@@ -1,7 +1,5 @@
 # Statements in the outer body before and after the inner loop.
 
-xfail = "loop markers (open-parenthesis words) left in block K; executing one traps"
-
 program = '''
 1. Variable Addresses
 

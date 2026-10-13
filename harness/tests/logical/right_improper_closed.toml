@@ -1,7 +1,5 @@
 # P with [5, ∞): 5 and 6 are inside.
 
-xfail = "pp-besm: RightImproperInterval ranges are not yet implemented in Lower.hs (the parser also swaps [a, ∞) and (a, ∞))"
-
 program = '''
 1. Variable Addresses
 

@@ -1,7 +1,5 @@
 # j_in depending on the outer parameters i and m.
 
-xfail = "run: expected stopped, got OutOfBounds / TN    1520        30 (passes once I-PP-3 is in)"
-
 program = '''
 1. Variable Addresses
 

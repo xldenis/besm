@@ -1,7 +1,5 @@
 # Inner j_fin given by the outer parameter.
 
-xfail = "run: expected stopped, got InvalidInstruction(0) / (invalid instruction: 0000000000000000) (passes once I-PP-3 is in)"
-
 program = '''
 1. Variable Addresses
 

@@ -1,7 +1,5 @@
 # The parameter inside a product: Σ i*i for i < 4.
 
-xfail = "loop markers (open-parenthesis words) left in block K; executing one traps"
-
 program = '''
 1. Variable Addresses
 

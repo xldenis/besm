@@ -1,7 +1,5 @@
 # A loop built from P and a backward branch.
 
-xfail = "pp-besm crashes in BitLayout.hs:63 encoding logical operators"
-
 program = '''
 1. Variable Addresses
 

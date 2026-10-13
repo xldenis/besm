@@ -1,7 +1,5 @@
 # 5! with a loop over 1..5.
 
-xfail = "loop markers (open-parenthesis words) left in block K; executing one traps"
-
 program = '''
 1. Variable Addresses
 

@@ -1,7 +1,5 @@
 # Leaving a loop with a jump before it finishes.
 
-xfail = "pp-besm: RightImproperInterval ranges are not yet implemented in Lower.hs (the parser also swaps [a, ∞) and (a, ∞))"
-
 program = '''
 1. Variable Addresses
 

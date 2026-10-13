@@ -1,7 +1,5 @@
 # Characteristic loop `i : i_in = 0, s < t`.
 
-xfail = "run: expected stopped, got step limit reached at address 11 after 2000000 steps (passes once I-PP-3 is in)"
-
 program = '''
 1. Variable Addresses
 
