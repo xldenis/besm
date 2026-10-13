@@ -384,8 +384,11 @@ pp2_2 = mdo
   address-modification constant (YES -- op. 48, NO -- op. 49).
   -}
   let fixedConstant = wm `offAddr` 1
-  operator 47 $ do
-    compWord gammaBuilder fixedConstant (op 49) (op 48)
+  let selectedConstant = wm
+  operator 47 $ mdo
+    compMod selectedConstant gammaBuilder (op 49) o
+    o <- compMod gammaBuilder selectedConstant (op 49) (op 48)
+    return ()
   {-
   Op. 48 fixes the address of the address-modification constant in the block.
   -}
