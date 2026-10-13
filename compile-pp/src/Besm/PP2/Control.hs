@@ -58,6 +58,8 @@ pp2_2 = mdo
 
   counterK <- extern "k"
 
+  iinShifted <- extern "iinShifted"
+
   cellU <- extern "U"
   cellV <- extern "V"
 
@@ -66,7 +68,7 @@ pp2_2 = mdo
   -}
   operator 1 $ do
     -- these two instructions are taken from Appendix 3.2 Negative Address-Modification Constants (p 314)
-    add' (Absolute 0x1169) cellQ cellQ
+    add' negAddrModifConstant cellQ cellQ
     ai cellQ one cellQ
 
     ai cellP cellQ gammaBuilder
@@ -143,7 +145,7 @@ pp2_2 = mdo
     ai counterK shiftedS cellB
     shift counterK (left 22) shiftedK
     ai cellB shiftedK cellB
-    tSign' cellB (Absolute 0) cellB -- change the sign bit to make it an unnormalized instr
+    tMin' cellB cellB
     ce' cellB (Absolute 0x12) gammaBuilder
 
   {-
@@ -179,13 +181,13 @@ pp2_2 = mdo
   Op. 15 verifies if i_in is equal to zero (YES -- op. 16, NO -- op. 18)
   -}
   operator 15 $ do
-    compMod zero wm (op 18) (op 16)
+    compMod zero iinShifted (op 18) (op 16)
   {-
   Op. 16 forms the instruction for dispatch of the intial value of the variable
   instruction.
   -}
   operator 16 $ do
-    ai cellB gammaCounter counter
+    ai cellB counterK counter
     ce' counter (Absolute 0x12) gammaBuilder
 
     chain (op 17)
@@ -305,22 +307,22 @@ pp2_2 = mdo
   on this, transferring to cell V a number different from zero.
   -}
   operator 32 $ do
-    tN one cellB
+    tN unity cellV
     tN' normInstr gammaBuilder
 
   operator 33 $ do
     clcc betaTransfer
 
-  local "add-template" (Template (Add (Absolute 0x1169) (Absolute 1) (Absolute 1) UnNormalized))
+  local "add-template" (Template (Add negAddrModifConstant (Absolute 1) (Absolute 1) UnNormalized))
   operator 34 $ do
     tN' (var "add-template") gammaBuilder
 
   operator 35 $ do
     clcc betaTransfer
 
-  local "ai-template" (Template (AI (Absolute 0x001) one (Absolute 0x001)))
+  local "ai 0001 10B9 0001" (Template (AI (Absolute 0x001) one (Absolute 0x001)))
   operator 36 $ do
-    tN' (var "ai-template") gammaBuilder
+    tN' (var "ai 0001 10B9 0001") gammaBuilder
 
   operator 37 $ do
     clcc betaTransfer
@@ -352,7 +354,6 @@ pp2_2 = mdo
   Op. 44 verifies if i_in = 0 (YES -- exit from block II-PP-2, NO -- op. 18).
   -}
 
-  iinShifted <- extern "iinShifted"
   operator 44 $ mdo
     compMod zero iinShifted (op 18) b
 
@@ -383,27 +384,31 @@ pp2_2 = mdo
   address-modification constant (YES -- op. 48, NO -- op. 49).
   -}
   let fixedConstant = wm `offAddr` 1
-  operator 47 $ do
-    compWord gammaBuilder fixedConstant (op 49) (op 48)
+  let selectedConstant = wm
+  operator 47 $ mdo
+    compMod selectedConstant gammaBuilder (op 49) o
+    o <- compMod gammaBuilder selectedConstant (op 49) (op 48)
+    return ()
   {-
   Op. 48 fixes the address of the address-modification constant in the block.
   -}
   operator 48 $ do
     bitAnd (op 46) firstAddr fixedConstant
-    shift' fixedConstant (right 22) fixedConstant
+    shift' fixedConstant (right 11) fixedConstant
+    cccc (op 9) -- exit from the sub-routine
   {-
   Op. 49 ensures transfer to selection of the following constant.
   -}
   operator 49 $ do
-    cccc (op 9)
+    ai (op 46) oneFirstAddr (op 46)
+    ai counter one counter
+    chain (op 50)
   {-
   Op. 50 according to the contents of the selection counter, determines if all
   constants of the block have been tested.
 
   -}
   subRet <- operator 50 $ mdo
-    ai (op 46) oneFirstAddr (op 46)
-    ai counter one counter
     compMod counter loopBound (op 46) b
 
     b <- block $ do

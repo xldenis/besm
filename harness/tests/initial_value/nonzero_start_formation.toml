@@ -1,0 +1,45 @@
+# Loop with i_in = 1.
+
+xfail = "compile: expected stopped, got OutOfBounds / ,TN   1409       778 (passes once IV-PP-3 is in)"
+
+program = '''
+1. Variable Addresses
+
+(a) Block a (5 cells)
+
+<a_i> = 1.i
+<a_0> = 0
+<a_1> = 1
+<a_2> = 2
+<a_3> = 3
+<a_4> = 4
+
+(b) Block b (5 cells)
+
+<b_i> = 1.i
+<b_0> = 0
+<b_1> = 1
+<b_2> = 2
+<b_3> = 3
+<b_4> = 4
+
+2. Parameters
+
+i : i_in = 1, i_fin = 4
+
+3. List of Constants and Variable Quantities
+
+0, 1, 2, 3, 4, 5, 10, 20, 30, 40, 50, s
+
+4. Logical Scheme
+
+1 => a_0; 2 => a_1; 3 => a_2; 4 => a_3; 5 => a_4; 10 => b_0; 20 => b_1; 30 => b_2; 40 => b_3; 50 => b_4; 0 => s;
+[i s + a_i + b_i => s]; stop
+'''
+
+[expect.values]
+s = 99
+
+[expect.k]
+count = { "^I " = 1, "^,Xa " = 2, "^,Xb " = 2 }
+excludes = ["^AI \\d+ 0 \\d+$"]
