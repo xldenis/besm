@@ -383,7 +383,7 @@ pp1_1 = do
   -}
 
   operator 28 $ do
-    compWord two cellY' (op 29) (op 30)
+    comp two cellY' (op 30) (op 29)
 
   {-
   For y' != 3, ie for y'=2, (y = 2, y =18)
