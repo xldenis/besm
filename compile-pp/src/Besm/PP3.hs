@@ -139,6 +139,9 @@ pp3_1 = do
 
   maTemplate <- global "maTemplate" (Template (Ma zero zero zero))
   mbTemplate <- global "mbTemplate" (Template (Mb zero))
+  -- op codes of Ma and Mb
+  maCode <- local "Ma code" (Val 0x16)
+  mbCode <- local "Mb code" (Val 0x17)
 
   -- Probably need to make cellA global for this to work
   selTemplate <- local "sel_template" (Template $ TN (Absolute 1) currentInstr UnNormalized)
@@ -198,8 +201,8 @@ pp3_1 = do
   -}
 
   operator 4 $ mdo
-    comp currentInstr mbTemplate (op 10) next
-    next <- comp currentInstr maTemplate (op 10) (op 5)
+    comp cellC maCode (op 5) next
+    next <- comp mbCode cellC (op 5) (op 10)
     pure ()
 
   {-
