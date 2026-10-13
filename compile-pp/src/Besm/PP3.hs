@@ -1117,8 +1117,9 @@ pp3_3 = do
   (op 51)???
   -}
   operator 4 $ mdo
+    -- Ma = 22, Mb = 23
     comp rawExp (var "22") (op 5) next
-    next <- comp rawExp (var "23") (op 11) (op 5)
+    next <- comp (var "23") rawExp (op 5) (op 11)
     pure ()
 
   {-
