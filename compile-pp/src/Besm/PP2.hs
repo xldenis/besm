@@ -371,7 +371,7 @@ mp2 = do
   Op. 20 prepares selection of the next parameter code from the information on
   the variable address.
   -}
-  local "shift-dec8" (Raw $ 0x8 `B.shift` 11)
+  local "shift-dec8" (Template (Shift zero (left 8) zero))
   local "shift-dec11" (Raw $ 11 `B.shift` 11)
 
   operator 20 $ do
