@@ -143,9 +143,10 @@ pp3_1 = do
   -- Probably need to make cellA global for this to work
   selTemplate <- local "sel_template" (Template $ TN (Absolute 1) currentInstr UnNormalized)
   transTemplate <- local "trans_template" (Template $ TN cellA (Absolute 1) UnNormalized)
-  local "all-but-third" (Raw $ 0b1_11_1111_1111 `B.shift` 22 B..|. 0b1_11_1111_1111 `B.shift` 11)
-  local "all-but-first" (Raw $ 0b1_11_1111_1111 `B.shift` 11 B..|. 0b1_11_1111_1111)
-  local "all-but-second" (Raw $ 0b1_11_1111_1111 `B.shift` 22 B..|. 0b1_11_1111_1111)
+  -- masks for replacing one address of an instruction
+  local "all-but-third" (Raw $ 0b11_1111 `B.shift` 33 B..|. 0b1_11_1111_1111 `B.shift` 22 B..|. 0b1_11_1111_1111 `B.shift` 11)
+  local "all-but-first" (Raw $ 0b11_1111 `B.shift` 33 B..|. 0b1_11_1111_1111 `B.shift` 11 B..|. 0b1_11_1111_1111)
+  local "all-but-second" (Raw $ 0b11_1111 `B.shift` 33 B..|. 0b1_11_1111_1111 `B.shift` 22 B..|. 0b1_11_1111_1111)
 
   local "transferTemplate" (Template $ TN zero (var "fetchK") UnNormalized)
 
