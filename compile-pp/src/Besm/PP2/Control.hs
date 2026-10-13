@@ -395,19 +395,20 @@ pp2_2 = mdo
   operator 48 $ do
     bitAnd (op 46) firstAddr fixedConstant
     shift' fixedConstant (right 11) fixedConstant
+    cccc (op 9) -- exit from the sub-routine
   {-
   Op. 49 ensures transfer to selection of the following constant.
   -}
   operator 49 $ do
-    cccc (op 9)
+    ai (op 46) oneFirstAddr (op 46)
+    ai counter one counter
+    chain (op 50)
   {-
   Op. 50 according to the contents of the selection counter, determines if all
   constants of the block have been tested.
 
   -}
   subRet <- operator 50 $ mdo
-    ai (op 46) oneFirstAddr (op 46)
-    ai counter one counter
     compMod counter loopBound (op 46) b
 
     b <- block $ do
