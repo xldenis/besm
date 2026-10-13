@@ -1,8 +1,6 @@
 # Working cells ending at 03FF.
 
 
-xfail = "p: expected 18, got 12 (passes once III-PP-3 is in)"
-
 program = '''
 1. Variable Addresses
 

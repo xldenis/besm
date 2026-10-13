@@ -1,7 +1,5 @@
 # sign x for negative x.
 
-xfail = "K: no word matches /TSgn 1153 / (passes once III-PP-3 is in)"
-
 program = '''
 1. Variable Addresses
 

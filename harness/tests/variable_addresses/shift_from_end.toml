@@ -1,0 +1,27 @@
+# Offset 290, coded from the end of the block.
+
+xfail = "VM Comp: III-PP-3 op 34 `Comp 0 line` has both exponents 0 and the line's sign bit set; the VM's equal-exponent arm orders a sign-bit-set word above zero, so op 34 always takes op 36 and op 35 is skipped: Y = m_1 - 9 = cell 14 (block P) instead of 313. Making that arm algebraic breaks II-PP-1 op 76 and 107 suite specs (the reconstruction relies on it)."
+
+program = '''
+1. Variable Addresses
+
+(a) Block a (300 cells)
+
+<a_290> = 290
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+1, 5, p
+
+4. Logical Scheme
+
+5 => a_290; a_290 + 1 => p; stop
+'''
+
+[expect.values]
+p = 6
+
+[expect.memory]
+"313" = 5
