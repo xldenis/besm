@@ -1,0 +1,27 @@
+# a * b + b * a: one product.
+
+xfail = "no instruction economy: II-PP-1 op 114 always answers YES (it compares the tested instruction's own vacant third address with 0) and ends the search before op 115; passes with proposed patch P01"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+3, 4, a, b, x
+
+4. Logical Scheme
+
+3 => a; 4 => b; L0101 a * b + b * a => x; stop
+'''
+
+[expect.k]
+count = { "^Mult " = 1, "^Add " = 1 }
+
+[expect.values]
+x = 24

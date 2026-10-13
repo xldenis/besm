@@ -1,0 +1,27 @@
+# sqrt x + sqrt x: one square root.
+
+xfail = "VM: DS square root (1140) missing; on the compiler side also needs proposed patch P01 (no instruction economy, op 114)"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+4, x, y
+
+4. Logical Scheme
+
+4 => x; sqrt x + sqrt x => y; stop
+'''
+
+[expect.k]
+count = { "^CLCC " = 1 }
+
+[expect.values]
+y = 4

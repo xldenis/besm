@@ -1,0 +1,30 @@
+# cos x.
+
+xfail = "VM: DS sub-routine 10C0 (sin/cos) missing (CLCC into an empty DS cell); K is checked by [expect.k]"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+1, x, y
+
+4. Logical Scheme
+
+1 => x; cos x => y; stop
+'''
+
+[expect]
+tolerance = 1e-06
+
+[expect.k]
+count = { "^CLCC 1216$" = 1, "^TN 3 " = 1 }
+
+[expect.values]
+y = 0.5403023058681398

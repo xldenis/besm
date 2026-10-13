@@ -1,7 +1,5 @@
 # Cubing ('^3').
 
-xfail = "x^3 compiles to nothing: block K starts with an empty word"
-
 program = '''
 1. Variable Addresses
 

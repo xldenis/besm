@@ -1,0 +1,27 @@
+# x^2 + x^2: one product.
+
+xfail = "no instruction economy: II-PP-1 op 114 always answers YES (it compares the tested instruction's own vacant third address with 0) and ends the search before op 115; passes with proposed patch P01"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+3, x, y
+
+4. Logical Scheme
+
+3 => x; x^2 + x^2 => y; stop
+'''
+
+[expect.k]
+count = { "^Mult " = 1 }
+
+[expect.values]
+y = 18

@@ -1,0 +1,24 @@
+# sign x for positive x.
+
+xfail = "y: expected 1, got 0 (passes once III-PP-3 is in)"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+5, x, y
+
+4. Logical Scheme
+
+5 => x; sign x => y; stop
+'''
+
+[expect.values]
+y = 1

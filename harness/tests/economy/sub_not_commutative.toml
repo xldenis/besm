@@ -1,0 +1,28 @@
+# a - b and b - a are not merged.
+
+xfail = "run: expected stopped, got InvalidInstruction(4882169856) / (invalid instruction: 0000000123000000) (passes once I-PP-3 is in)"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+2, 7, a, b, x, y
+
+4. Logical Scheme
+
+7 => a; 2 => b; L0101 a - b => x; b - a => y; stop
+'''
+
+[expect.k]
+count = { "^Sub " = 2 }
+
+[expect.values]
+x = 5
+y = -5

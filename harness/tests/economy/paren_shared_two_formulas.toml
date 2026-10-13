@@ -1,0 +1,28 @@
+# (a + b) shared by two formulas of one operator: one addition.
+
+xfail = "no instruction economy: II-PP-1 op 114 always answers YES (it compares the tested instruction's own vacant third address with 0) and ends the search before op 115; passes with proposed patch P01"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+1, 3, 4, a, b, c, d, x, y
+
+4. Logical Scheme
+
+1 => a; 4 => b; 4 => c; 3 => d; (a + b) * c => x; (a + b) * d => y; stop
+'''
+
+[expect.k]
+count = { "^Add " = 1 }
+
+[expect.values]
+x = 20
+y = 15
