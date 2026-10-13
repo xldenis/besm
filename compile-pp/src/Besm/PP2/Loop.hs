@@ -53,7 +53,7 @@ pp2_1 = do
   extern "selected"
 
   parameterSelect <- local ",TN _ parameter-info" $ Template (TN zero (var "parameter-info") UnNormalized)
-  normTemplate <- local "I _ 0001" (Template (I zero zero zero))
+  normTemplate <- local "I _ 0001" (Template (I zero zero zero Normalized))
   incrTemplate <- local "+ _ 1081 _" (Template (Add zero unity zero UnNormalized))
 
   local "+ _ 0001 _" $ Template (Add zero (addr 1) zero UnNormalized)

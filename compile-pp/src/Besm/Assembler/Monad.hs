@@ -206,8 +206,10 @@ subE, subE' :: Address -> Address -> Address -> Builder Address
 subE a b c = emitInstr $ SubE a b c Normalized
 subE' a b c = emitInstr $ SubE a b c UnNormalized
 
--- | Extract mantissa
-i a b c = emitInstr $ I a b c
+-- | Integer and fractional parts (E)
+i, i' :: Address -> Address -> Address -> Builder Address
+i a b c = emitInstr $ I a b c Normalized
+i' a b c = emitInstr $ I a b c UnNormalized
 
 {- |
   Transfer exponent. Transfers the exponent of an address.

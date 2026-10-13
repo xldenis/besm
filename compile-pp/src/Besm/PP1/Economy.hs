@@ -56,7 +56,8 @@ pp1_3 = do
   local "βᵢ" (Raw 0)
 
   -- calculate this based off the address of beta
-  local "r" (Raw 1282) -- hardcoded from the assumption that beta starts at 238 (11f0 - beta_0)
+  -- r + (address of β₁) = 11F0, the first working cell; computed from where β₁ is laid out
+  local "r" (RawMinusAddr (unsafeFromBesmAddress "11F0") beta)
   -- local "r" (Raw $ unsafeFromBesmAddress "1000")
 
   {-

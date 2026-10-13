@@ -93,6 +93,8 @@ data Constant a
     Raw Int
   | -- | Pointer to an address
     Addr AddrPos a
+  | -- | A number less an address: @RawMinusAddr n a@ stores the integer @n - a@
+    RawMinusAddr Int a
   | -- |
     --    Indicate this variable is meant to be a working cell. At layout time, all working cells
     --    will be grouped together (and may potentially even be optimized to reduce the total amount).
@@ -128,6 +130,7 @@ constantToCell (Addr pos i) = [bitVector . fromIntegral $ i `shift` offset pos]
   offset First = 22
   offset Second = 11
   offset Third = 0
+constantToCell (RawMinusAddr n a) = [bitVector . fromIntegral $ n - a]
 constantToCell (Template i) = [instToCell $ fmap fromIntegral i]
 constantToCell (TemplateT i) = termToCell $ fmap fromIntegral i
 constantToCell Cell = [bitVector 0]
@@ -239,8 +242,8 @@ data Instr a
     AI a a a
   | -- | Perform bitwise addition of all the bits in a word
     AICarry a a a
-  | -- | "Extract mantissa", splits the exponent and mantissa of the first cell into the other two (idk how yet).
-    I a a a
+  | -- | Extract integer and fractional parts, M(y) = {x}, M(z) = 2^-32 [x], exponents 0
+    I a a a NormalizeResult
   | -- | IO An Ma is always followed by an Mb
     Ma a a a
   | -- | IO An Mb always follows an Ma
@@ -311,7 +314,7 @@ instToCell (Shift a b c) = buildInstruction (bitVector 0x011) (bitVector a) (bit
 instToCell (ShiftAll a b c) = buildInstruction (bitVector 0x031) (bitVector a) (bitVector b) (bitVector c)
 instToCell (AI a b c) = buildInstruction (bitVector 0x012) (bitVector a) (bitVector b) (bitVector c)
 instToCell (AICarry a b c) = buildInstruction (bitVector 0x032) (bitVector a) (bitVector b) (bitVector c)
-instToCell (I a b c) = buildInstruction (bitVector 0x013) (bitVector a) (bitVector b) (bitVector c)
+instToCell (I a b c n) = buildInstruction (bitVector $ normToBit n .|. 0x013) (bitVector a) (bitVector b) (bitVector c)
 instToCell (Ma a b c) = buildInstruction (bitVector 0x016) (bitVector a) (bitVector b) (bitVector c)
 instToCell (Mb b) = buildInstruction (bitVector 0x017) (bitVector 0) (bitVector b) (bitVector 0)
 instToCell (LogMult a b c) = buildInstruction (bitVector 0x01D) (bitVector a) (bitVector b) (bitVector c)
