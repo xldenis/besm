@@ -157,9 +157,16 @@ parameterSection = section "Parameters" (many parameterDecl)
 parameterDecl :: Parser Parameter
 parameterDecl = inFin <|> characteristic
 
--- | A bound of a loop: a constant or a quantity of section 3.
+-- | A bound of a loop: a constant, a quantity of section 3, or a sum such as `i0 + A.j + B.k`.
 loopBound :: Parser Bound
-loopBound = BConst <$> integer <|> BVar <$> variable
+loopBound = toBound <$> term `sepBy1` symbol "+"
+ where
+  term = try (TTimes <$> signedQuantity <* symbol "." <*> variable) <|> TQuantity <$> signedQuantity
+  signedQuantity = C . negate <$> (char '-' *> integer) <|> C <$> integer <|> V <$> variable
+
+  toBound [TQuantity (C c)] = BConst c
+  toBound [TQuantity (V v)] = BVar v
+  toBound ts = BLinear ts
 
 -- | A parameter consisting only of upper and lower bounds.
 inFin :: Parser Parameter

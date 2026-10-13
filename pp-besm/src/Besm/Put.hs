@@ -307,8 +307,10 @@ encodeVariable qa ix (VaInfo _ p1 p2 p3 off dir) =
 
 encodeLoopParams :: QuantityAddresses -> LoopParameter -> [BV 39]
 encodeLoopParams pa (LP{..}) =
-  buildInstruction (BV.zero knownNat) (quantityOffsetBits pa i0) (quantityOffsetBits pa lpA) (quantityOffsetBits pa lpB)
-    : [buildInstruction (BV.zero knownNat) (BV.zero knownNat) (quantityOffsetBits pa j) (quantityOffsetBits pa k)]
+  buildInstruction (BV.zero knownNat) (code i0) (code (coef j)) (code (coef =<< k))
+    : [buildInstruction (BV.zero knownNat) (BV.zero knownNat) (quantityOffsetBits pa (param j)) (code (param <$> k))]
+ where
+  code = maybe (BV.zero knownNat) (quantityOffsetBits pa)
 
 {-
   Block P: Parameters

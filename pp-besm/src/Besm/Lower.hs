@@ -10,6 +10,7 @@ import qualified Besm.Syntax as S
 
 import qualified Besm.Syntax.NonStandard as NS
 import Data.BitVector.Sized
+import Data.Either (partitionEithers)
 import Data.Function (on)
 import Data.List
 import Data.List.NonEmpty (NonEmpty)
@@ -154,13 +155,23 @@ data VariableAddress = VaInfo
   }
   deriving (Show)
 
+-- | Information on i_sigma = i0 + A.j + B.k, two cells of block V:
+-- | _ i0 A B
+-- | _ _  j k
 data LoopParameter = LP
   { lpName :: Text
-  , i0 :: Quantity
-  , lpA :: Quantity
-  , lpB :: Quantity
-  , j :: Quantity
-  , k :: Quantity
+  , i0 :: Maybe Quantity
+  , j :: Dependence
+  , k :: Maybe Dependence
+  }
+  deriving (Show)
+
+-- | A.j, the dependence on a higher-order parameter j.
+data Dependence = Dep
+  {
+    -- A vacant A is 1.
+    coef :: Maybe Quantity
+  , param :: Quantity
   }
   deriving (Show)
 
@@ -202,7 +213,7 @@ lowerOpSign = OS . unWord11 . toWord11 . S.fromOperatorSign
 lowerProgramme :: S.ParsedProgramme -> Programme
 lowerProgramme (S.P va p c k) =
   PP
-    (lowerVariableAddresses va)
+    (lowerVariableAddresses va p)
     (lowerParameters p)
     (lowerConstants c)
     (lowerSchema k)
@@ -228,11 +239,11 @@ data VAIR = VAIR
   }
   deriving (Show)
 
-lowerVariableAddresses :: S.VASection -> BlockV
-lowerVariableAddresses (S.VA blocks) =
+lowerVariableAddresses :: S.VASection -> [S.Parameter] -> BlockV
+lowerVariableAddresses (S.VA blocks) params =
   V
     { variableAddrs = map lowerVariableAddressBlock blocks
-    , loopParameters = [] -- the high level AST doesnt even attempt to parse these!
+    , loopParameters = lowerLoopParameters params
     }
  where
   lowerVariableAddressBlock (S.Block size start vars) = MainHead (toWord11 size) (QA <$> start) lowerHeads
@@ -299,16 +310,54 @@ lowerVariableAddresses (S.VA blocks) =
 
 lowerParameters = map lowerParameter
  where
-  lowerParameter (S.InFin var init fin) = InFin (S.unVar var) (lowerBound init) (lowerBound fin)
+  lowerParameter (S.InFin var init fin) = InFin (S.unVar var) (lowerBound (inSigma var) init) (lowerBound (finSigma var) fin)
   lowerParameter (S.Characteristic var op init a b) =
-    CharacteristicLoop (S.unVar var) (comparisonCode op) (lowerBound init) (lowerVariable a) (lowerVariable b)
+    CharacteristicLoop (S.unVar var) (comparisonCode op) (lowerBound (inSigma var) init) (lowerVariable a) (lowerVariable b)
 
-  lowerBound (S.BConst c) = QA . T.pack $ show c
-  lowerBound (S.BVar v) = lowerVariable v
+  lowerBound _ (S.BConst c) = QA . T.pack $ show c
+  lowerBound _ (S.BVar v) = lowerVariable v
+  lowerBound sigma (S.BLinear _) = QA sigma
 
   comparisonCode S.Comparison = OpC (mkBV knownNat 0x14)
   comparisonCode S.ModuliComparison = OpC (mkBV knownNat 0x15)
   comparisonCode S.WordComparison = OpC (mkBV knownNat 0x34)
+
+inSigma, finSigma :: S.Variable -> Text
+inSigma var = S.unVar var <> T.pack "_in_sigma"
+finSigma var = S.unVar var <> T.pack "_fin_sigma"
+
+lowerLoopParameters :: [S.Parameter] -> [LoopParameter]
+lowerLoopParameters params = concatMap linearBounds params
+ where
+  linearBounds (S.InFin var init fin) = loopParameter (inSigma var) init ++ loopParameter (finSigma var) fin
+  linearBounds (S.Characteristic var _ init _ _) = loopParameter (inSigma var) init
+
+  loopParameter sigma (S.BLinear ts) = [lowerSigma (map S.paramVar params) sigma ts]
+  loopParameter _ _ = []
+
+lowerSigma :: [S.Variable] -> Text -> [S.Term] -> LoopParameter
+lowerSigma params sigma ts =
+  case partitionEithers (map term ts) of
+    (free, [j]) -> LP sigma (freeTerm free) j Nothing
+    (free, [j, k]) -> LP sigma (freeTerm free) j (Just k)
+    _ -> invalid "one or two higher-order parameters"
+ where
+  term (S.TQuantity (S.V v)) | isParam v = term (S.TTimes (S.C 1) v)
+  term (S.TQuantity q) = Left q
+  term (S.TTimes a v)
+    | isParam v = Right (Dep (coefficient a) (lowerVariable v))
+    | otherwise = invalid (T.unpack (S.unVar v) ++ " is not a parameter")
+
+  freeTerm [] = Nothing
+  freeTerm [S.C 0] = Nothing
+  freeTerm [q] = Just (lowerQuantity q)
+  freeTerm _ = invalid "more than one term i0"
+
+  coefficient (S.C 1) = Nothing
+  coefficient a = Just (lowerQuantity a)
+
+  isParam v = v `elem` params
+  invalid msg = error (T.unpack sigma ++ ": " ++ msg)
 
 lowerSchema :: S.LogicalSchema -> [Operator]
 lowerSchema (S.Loop var ls) = LoopOpen (QA $ T.singleton var) : lowerSchema ls ++ [LoopClose]

@@ -45,7 +45,11 @@ data Parameter
   | Characteristic Variable ComparisonOp Bound Variable Variable
   deriving (Show, Eq)
 
-data Bound = BConst Int | BVar Variable
+-- | A bound of a loop: a constant, a quantity, or i0 + A.j + B.k dependent on higher-order parameters.
+data Bound = BConst Int | BVar Variable | BLinear [Term]
+  deriving (Show, Eq)
+
+data Term = TQuantity Quantity | TTimes Quantity Variable
   deriving (Show, Eq)
 
 paramVar :: Parameter -> Variable
@@ -176,6 +180,10 @@ prettyParameter (Characteristic var op init a b) = pretty (unVar var) <+> pretty
 
 bound v sub (BConst val) = pretty v <> pretty "_" <> pretty sub <+> pretty "=" <+> pretty val
 bound v sub (BVar val) = pretty v <> pretty "_" <> pretty sub <+> pretty "=" <+> pretty (unVar val)
+bound v sub (BLinear ts) = pretty v <> pretty "_" <> pretty sub <+> pretty "=" <+> concatWith (\a b -> a <+> pretty "+" <+> b) (map term ts)
+ where
+  term (TQuantity q) = prettyQuantity q
+  term (TTimes a x) = prettyQuantity a <> pretty "." <> pretty (unVar x)
 
 prettyConstants :: Pretty b => [SimpleExpr b] -> Doc a
 prettyConstants cs =
