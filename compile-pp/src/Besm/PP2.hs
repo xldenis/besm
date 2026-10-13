@@ -398,13 +398,9 @@ mp2 = do
   operator 22 $ do
     -- Increment addr-selector in op 9 to extract next address from instruction
     ai (op 9) oneSndAddr (op 9)
+    sub' (op 16 `offAddr` 3) (var "shift-back-change") (op 16 `offAddr` 3)
     -- Adjust shift: right 22 -> right 11 -> right 0 (subtract 11 each iteration)
     sub' (op 9 `offAddr` 1) (var "shift-back-change") (op 9 `offAddr` 1)
-
-    -- Reset/adjust inner loop selectors
-    ai (op 12) oneSndAddr (op 12)
-    sub' (op 16 `offAddr` 3) (var "shift-back-change") (op 16 `offAddr` 3)
-    sub' (op 12 `offAddr` 1) (var "shift-back-change") (op 12 `offAddr` 1)
 
     chain (op 23)
 
