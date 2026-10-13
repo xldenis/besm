@@ -185,9 +185,11 @@ pp3_1 = do
 
   Loop markers and operator signs have opcode 0 (stripped by PP1).
   -}
-  operator 3 $ do
-    tExp' currentInstr cellC  -- extract opcode
-    compWord zero cellC (op 12) (op 4)  -- if opcode == 0, it's a marker
+  operator 3 $ mdo
+    tExp currentInstr cellC
+    comp zero cellC (op 4) next
+    next <- compMod currentInstr one (op 4) (op 12)
+    pure ()
   {-
 
   Op. 4 in the case of selection of instructions Ma or Mb transfers control
