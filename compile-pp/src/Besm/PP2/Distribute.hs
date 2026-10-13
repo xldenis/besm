@@ -152,9 +152,7 @@ pp2_3 = do
 
   operator 6 $ do
     shift betaCounter (left 22) (wm `offAddr` 4)
-    ------- v op 42 is a dummy operator
-    -- tN' (var "< current firstaddr op 37") (op 32)
-    tN' (op 42) (op 32)
+    tN' (var "< current 1167 op 37") (op 32)
     chain (op 7)
   {-
   Op. 7 transferring control to the sub-routine, sets the restoration
@@ -444,8 +442,6 @@ pp2_3 = do
     sub' (wm `offAddr` 3) one (wm `offAddr` 3)
     jcc
 
-  -- dummy operator to get a terminator template variable
-  operator 42 $ do
-    comp (var "current") firstAddr (op 37) zero
+  local "< current 1167 op 37" (TemplateT (Comp (var "current") firstAddr (op 37) zero))
 
 -- Comp (var "current") firstAddr (op 37) zero)
