@@ -91,6 +91,7 @@ arithCoder = do
   global "&completedOperator" (Addr Third completedOperator)
   local "&partial-programme" (Addr First partialProgramme)
   local "max K" (Addr Third partialProgramme)
+  local "&last-of-partial-programme" (Addr First (partialProgramme `offAddr` 31))
   local "CLCC" (Val 0x1A) -- op code of CLCC
   local "initializer" (Raw $ 2 ^ 34 - 1)
 
@@ -143,7 +144,6 @@ arithCoder = do
   local "7" (Raw 7)
   local "9" (Raw 9)
   local "15" (Raw 15)
-  local "32" (Raw 32)
   local "2" (Raw 2)
   local "3" (Raw 3)
   local "8" (Raw 8)
@@ -938,9 +938,10 @@ arithCoder = do
   -}
 
   operator 70 $ mdo
-    let thirtyTwo = Unknown "32"
+    let lastPP = Unknown "&last-of-partial-programme"
 
-    comp counterB1 thirtyTwo stop jcc'
+    -- check if we've reached the end of the partial programme buffer
+    comp lastPP counterB1 stop jcc'
 
     stop <- block checkStop
 
