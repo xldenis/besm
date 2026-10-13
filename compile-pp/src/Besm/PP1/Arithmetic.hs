@@ -66,6 +66,7 @@ arithCoder = do
   cellD <- global "D" Cell
   cellE <- local "E" Cell
   cellF <- local "F" Cell
+  cellX <- local "x" Cell -- draft 0359
 
   -- Counters
   counterK <- global "K" (Addr Third completedOperator)
@@ -516,8 +517,8 @@ arithCoder = do
   -}
 
   operator 36 $ mdo
-    comp (Unknown "scratch-cell-1") one (op 37) arith
-    arith <- comp four' (Unknown "scratch-cell-1") (op 37) (op 38)
+    comp cellX one (op 37) arith
+    arith <- comp four' cellX (op 37) (op 38)
     return ()
 
   {-
@@ -767,10 +768,9 @@ arithCoder = do
   -}
   operator 57 $ mdo
     let two = Unknown "2"
-        x = Unknown "scratch-cell-1"
 
-    comp x one (op 56) upper
-    upper <- comp two x (op 56) (op 58)
+    comp cellX one (op 56) upper
+    upper <- comp two cellX (op 56) (op 58)
     return ()
 
   {-
@@ -806,7 +806,7 @@ arithCoder = do
 
   -}
   operator 60 $ do
-    compWord two cellE (op 64) (op 61)
+    compWord cellX two (op 64) (op 61)
 
   {-
   Op. 61 reduces m by 1.
@@ -960,7 +960,7 @@ arithCoder = do
     let minusOne = firstAddr
     ai template counterB2 trans
     trans <- empty
-    shift cellE (right 22) (Unknown "scratch-cell-1")
+    shift cellE (right 22) cellX
     ai counterB2 minusOne counterB2
     jcc
 
