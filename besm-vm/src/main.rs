@@ -161,7 +161,13 @@ fn trace_execution(
                 }
 
                 if vm.next_instr() < current_instr {
-                    let hash = vm.memory.hash();
+                    let hash = {
+                        use std::hash::{Hash, Hasher};
+                        let mut s = std::collections::hash_map::DefaultHasher::new();
+                        vm.memory.hash().hash(&mut s);
+                        vm.control_state().hash(&mut s);
+                        s.finish()
+                    };
 
                     if back_jumps.get(&vm.next_instr()) == Some(&hash) {
                         eprintln!("InfiniteLoop");

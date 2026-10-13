@@ -635,6 +635,11 @@ impl<'a> VM<'a> {
         self.stopped = state.stopped;
     }
 
+    /// Both instruction counters and which one is active.
+    pub fn control_state(&self) -> (u16, u16, bool) {
+        (self.global_ic, self.local_ic, matches!(self.active_ic, ActiveIC::Local))
+    }
+
     pub fn next_instr(&self) -> u16 {
         match &self.active_ic {
             ActiveIC::Global => self.global_ic,
