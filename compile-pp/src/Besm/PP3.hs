@@ -786,9 +786,8 @@ pp3_2 = do
     - ....
   -}
 
-  -- local "0006" Cell -- todo: figure out who sets this! 
   operator 1 $ do
-    -- check these offsets!!!
+    -- header = 0007: c1 = 0009, vf = 0008, cf = 000A, k0 = 000B, kf = 000C, gamma0 = 000D, 0006 = γ_c
     -- /Pₓ +1 /  - P₀  =P+1
     sub' c1 vf (var "0001")
     -- P
@@ -801,9 +800,8 @@ pp3_2 = do
     sub' k0final pBar cBar
     -- K = Kₓ - K₀
     sub' kf k0 kBar
-    -- γbar
-    --    v-- this is meant to be 0006
-    sub' gamma0 gamma0 gammaBar  -- this must mean metadata left from pp-2 for pp3 to read or i-pp-3
+    -- γbar = γ_c - γ_0
+    sub' (header `offAddr` (-1)) gamma0 gammaBar
     -- 0 constant
     tN' oBar o
     -- (P+C) + K = Kₓ =Gamma₀*
