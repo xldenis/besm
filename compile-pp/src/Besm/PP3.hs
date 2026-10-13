@@ -138,6 +138,7 @@ pp3_1 = do
   delta <- local "delta" Cell
   target <- local "target" Cell
   start <- local "start" Cell
+  local "I-PP-3 deltaK" Cell
   let finalK = counterKlast
 
   -- op codes of Ma and Mb
@@ -424,6 +425,7 @@ pp3_1 = do
   operator 26 $ do
     -- K0* = C_f - V_f, K1* = K0* + 1
     sub' (header `offAddr` 3) (header `offAddr` 1) (var "trueAddresses")
+    sub' (var "trueAddresses") k0 (var "I-PP-3 deltaK")
     ai (var "trueAddresses") one (var "trueAddresses")
     tN' k0 counterK
     chain (op 27)
@@ -488,8 +490,9 @@ pp3_1 = do
 
   -}
   operator 33 $ do
-    -- unclear why we should decrement here.
-    -- sub' (var "trueAddresses") one counterKlast
+    --  K_f = (K' + ΔK) - ΔK - 1
+    sub' (var "trueAddresses") (var "I-PP-3 deltaK") counterKlast
+    sub' counterKlast one counterKlast
     cccc (Procedure "MP-3" (op 2)) 
 
   {-
