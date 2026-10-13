@@ -55,10 +55,10 @@ pp12 = Procedure "PP-1-2" . op
 arithCoder :: Builder Address
 arithCoder = do
   -- The completed operators block is 208 words in size
-  completedOperator <- global "arith-buffer" (Size 240)
+  completedOperator <- global "completed-operator" (Size 240)
 
   -- The partial programme is apparently only 32 words in size
-  let partialProgramme = Unknown "arith-buffer" `offAddr` 208
+  let partialProgramme = Unknown "completed-operator" `offAddr` 208
 
   cellA <- extern "A"
   cellB <- extern "B"
