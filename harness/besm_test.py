@@ -172,6 +172,19 @@ def quantity_names(source):
     return [item.strip() for item in body.split(",") if item.strip()]
 
 
+def block_bases(source, header):
+    """{letter: address of its first cell}: PP-3 lays the storage blocks of section 1 out one after the other
+    from M0*+1, in the order of the section (blocks formed in block C, `at q`, take no room there)."""
+    m = re.search(r"^\s*1\.[^\n]*\n(.*?)^\s*2\.", source, re.S | re.M)
+    bases, addr = {}, header["m0"] + 1
+    for name, size, at in re.findall(r"^\s*\((\w)\)\s*Block\s+\w\s*\((\d+)\s*cells\)\s*(at\b)?", m.group(1) if m else "", re.M):
+        if at:
+            continue
+        bases[name] = addr
+        addr += int(size)
+    return bases
+
+
 def is_constant(name):
     try:
         float(name)
@@ -284,6 +297,7 @@ class Spec:
     compile_stop: str = None  # expected location of the compile-time stop, e.g. "MP-1 op 14"
     control_panel: str = None  # hex contents of the control-panel cell DS 1100 during the compile
     compile_printed: list = None  # exact list of PN outputs of the compile (39-bit hex)
+    blocks: dict = field(default_factory=dict)  # [expect.blocks]: block letter -> values of its cells (from its first)
 
 
 def load_spec(path):
@@ -314,6 +328,7 @@ def load_spec(path):
         compile_stop=exp.get("compile_stop"),
         control_panel=data.get("control_panel"),
         compile_printed=exp.get("compile_printed"),
+        blocks=exp.get("blocks", {}),
     )
     if spec.control_panel is not None:
         int(spec.control_panel, 16)  # must be a hex word
@@ -456,6 +471,18 @@ def check(spec, ex, k_lines=None, images=None):
                 failures.append(f"[{addr}]: expected word {expected}, got {word:010x}")
         elif not close(decode_float(word), expected, spec.tolerance):
             failures.append(f"[{addr}]: expected {expected}, got {decode_float(word):g}")
+    if spec.blocks:
+        bases = block_bases(ex.source, ex.header)
+        for name, cells in spec.blocks.items():
+            if name not in bases:
+                failures.append(f"block {name}: not a block of the programme")
+                continue
+            for i, expected in enumerate(cells):
+                word = ex.run.memory.get(bases[name] + i)
+                if word is None:
+                    failures.append(f"{name}[{i}]: not in memory dump")
+                elif not close(decode_float(word), expected, spec.tolerance):
+                    failures.append(f"{name}[{i}]: expected {expected}, got {decode_float(word):g}")
     if spec.printed is not None:
         expected = [p.lower() for p in spec.printed]
         if ex.run.printed != expected:
