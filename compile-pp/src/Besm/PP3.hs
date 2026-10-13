@@ -1528,7 +1528,7 @@ pp3_4 = do
 
   let addr_0344 = var "addr_0344"
 
-  let controlFlags = Absolute 0x1100
+  let controlFlags = Absolute $ unsafeFromBesmAddress "1100"
 
   transferCounter <- local "transferCounter" Cell
 
