@@ -441,7 +441,8 @@ pp2_1 = do
   let b = wm `offAddr` 7
 
   operator 23 $ do
-    shift iSigma (left 22) b
+    bitAnd firstHalf thirdAddr b
+    shift b (left 22) b
 
     chain (op 24)
 
