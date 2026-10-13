@@ -49,7 +49,7 @@ pp1_3 = do
   local "end-of-arith-op" (Raw 0)
   let endOfOperator = Unknown "end-of-arith-op"
 
-  local "0005" (Raw 0)
+  extern "programme header table"
   local "k'" (Raw 0)
   local "recall-arg" (Raw 0)
   local "working-code" (Raw 0)
@@ -140,9 +140,9 @@ pp1_3 = do
   code of the last engaged working cell is stored. If r + i exceeds the contents
   of cell 0005, op. 8 functions.
   -}
-  let u0005 = Unknown "0005"
+  let u0005 = Unknown "programme header table" `offAddr` 4
   operator 7 $ do
-    comp workingCode u0005 (op 9) (op 8)
+    compMod workingCode u0005 (op 9) (op 8)
   {-
   Op. 8 transfers r + i to cell 0005.
   -}
