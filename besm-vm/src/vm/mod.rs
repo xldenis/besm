@@ -57,9 +57,11 @@ impl<'a> Memory<'a> {
     }
 
     // This method leaks memory! I haven't figured out the right api for this yet :/
-    pub fn new_with_bootloader(is: &'a mut [u64; 1023], boot: &'a [u64; 9]) -> Memory<'a> {
+    pub fn new_with_bootloader(is: &'a mut [u64; 1023], boot: &'a [u64; 9], control_panel: u64) -> Memory<'a> {
         let ds = Box::leak(Box::new(ds::DS));
         ds[..9].copy_from_slice(&boot[..]);
+        // DS 1100: control-panel cell
+        ds[1280 - 1025] = control_panel;
         Memory { is: is, ds: ds }
     }
 
@@ -186,6 +188,9 @@ impl<'a> VM<'a> {
         let mut drum_transfer: Option<DriveOperation> = None;
 
         match instr {
+            Empty => {
+                self.increment_ic();
+            }
             Ma { a, b, c } => {
                 let mb = Instruction::from_bytes(self.memory.get(self.next_instr() + 1)?)?;
 
@@ -633,6 +638,11 @@ impl<'a> VM<'a> {
         self.global_ic = state.global_ic;
         self.active_ic = state.active_ic;
         self.stopped = state.stopped;
+    }
+
+    /// Both instruction counters and which one is active.
+    pub fn control_state(&self) -> (u16, u16, bool) {
+        (self.global_ic, self.local_ic, matches!(self.active_ic, ActiveIC::Local))
     }
 
     pub fn next_instr(&self) -> u16 {
