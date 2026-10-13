@@ -12,7 +12,7 @@ import Besm.Assembler.Syntax
 
 cellU = Unknown "U"
 cellV = Unknown "V"
-cellS = Unknown "S"
+cellS = Unknown "builder"
 
 gammaBuilder = Unknown "builder"
 gammaCounter = Unknown "ɣ-counter"
@@ -69,7 +69,6 @@ pp2_1 = do
   normalizeInstr <- global "norm-instruction" Cell
   incrInstr <- global "incr-instruction" Cell
 
-  local "S" Cell
   gammaAddr <- local "ɣ-address" Cell -- address of the i_fin cell in A2
 
   -- Intermediate values used to build up instructions
@@ -590,6 +589,6 @@ pp2_1 = do
   -}
 
   operator 32 $ do
-    add' cellS cellT cellS
+    ai cellS cellT cellS
     clcc alphaTransfer
     retRTC
