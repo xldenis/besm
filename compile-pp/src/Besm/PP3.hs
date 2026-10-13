@@ -540,19 +540,13 @@ pp3_1 = do
   Op. 38 obtains the code of the relative address equal to 0200 + |(C.K') - (C.K)| for the positive relative address and 1200 + |(c.K') - (c.K)| for negative.
 
   -}
-  operator 38 $ mdo
-    cell_0001 <- local "cell_0001" Cell -- todo: figure out which cell i can safely use here
-    sub' counterK' counterK cell_0001
-    -- shift cell_0001 (left 22) cell_0001
-
-    comp zero cell_0001 pos neg
-
-    pos <- block $ do
-      ai cell_0001 (var "0200") cell_0001
-      jcc
-    neg <- tMod' cell_0001 cell_0001
-    ai cell_0001 (var "1200") cell_0001
-    jcc 
+  operator 38 $ do
+    -- Δ = (c.K') - (c.K), its sign moved to the 11th place of A3
+    sub' counterK' counterK cellA
+    shift cellA (left 22) cellA
+    shift' cellA (right 22) cellA
+    ai cellA (var "0200") cellA
+    jcc
   {-
 
   Operators 39 - 45 constitute the sub-routine changing the relative addresses.
