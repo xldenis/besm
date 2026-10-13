@@ -486,7 +486,10 @@ pp1_1 = do
   and second address separately.
   -}
   operator 37 $ do
-    compWord temp1 temp2 (op 39) (op 41)
+    comp temp1 temp2 (op 39) (op 38)
+
+  operator 38 $ do
+    comp temp2 temp1 (op 39) (op 41)
 
   {-
   In the case of non-coincidence
@@ -494,8 +497,10 @@ pp1_1 = do
   Op. 39 verifies if the first two addresses of instructions K_1 and K_3
   coincide.
   -}
-  operator 39 $ do
-    compWord temp1 temp3 (op 42) (op 40)
+  operator 39 $ mdo
+    comp temp1 temp3 (op 42) next
+    next <- comp temp3 temp1 (op 42) (op 40)
+    pure ()
 
   {-
 
