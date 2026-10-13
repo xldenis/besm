@@ -625,7 +625,6 @@ pp3_1 = do
   -}
   operator 43 $ do
     ai cellB one cellB
-    ai (op 41) oneFirstAddr (op 41)
     chain (op 44)
   {-
 
