@@ -106,7 +106,7 @@ arithCoder = do
       , Template (CLCC . Absolute $ fromAddr "10F1")
       , Template (CLCC . Absolute $ fromAddr "10C0")
       , Template (CLCC . Absolute $ fromAddr "10C0")
-      , Template (I zero zero zero)
+      , Template (I zero zero zero Normalized)
       , Template (TExp zero zero UnNormalized)
       , Template (TMod zero zero UnNormalized)
       , Template (Ce zero zero zero UnNormalized)
