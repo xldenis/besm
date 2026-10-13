@@ -91,7 +91,6 @@ arithCoder = do
   global "&completedOperator" (Addr Third completedOperator)
   local "&partial-programme" (Addr First partialProgramme)
   local "max K" (Addr Third partialProgramme)
-  local "comparison value" (Raw 0)
   local "CLCC" (Raw 0)
   local "initializer" (Raw $ 2 ^ 34 - 1)
 
@@ -866,15 +865,14 @@ arithCoder = do
   -}
 
   operator 64 $ do
-    compWord cellE six (op 67) (op 65)
+    compWord cellB six (op 67) (op 65)
   {-
 
   Op. 65 reduces n by 1.
 
   -}
-
   operator 65 $ do
-    ai cellE aiConstant cellE
+    sub' cellF oneSndAddr cellF
     chain (op 66)
 
   {-
@@ -887,9 +885,7 @@ arithCoder = do
   -}
 
   operator 66 $ do
-    -- currently believe this value is unneeded
-    let compVal = Unknown "comparison value" --  0x1800000
-    compWord cellE compVal (op 68) (op 67)
+    compWord cellF zero (op 68) (op 67)
 
   {-
 
