@@ -761,8 +761,7 @@ pp3_2 = do
 
   -- 0334: ,TN 0010 03F0
   fetchTemplate <- local "fetchTemplate" (Template $ TN (var "programme") cell_03F0 UnNormalized)
-  -- 0334: ,TN 0010 03F0
-  returnTemplate <- local "returnTemplate" (Template (TN cell_03F0 (var "programme") UnNormalized))
+  returnTemplate <- local "returnTemplate" (Template (TN cellB (var "programme") UnNormalized))
   counterTemplate <- local "counterTemplate" (Raw 0xF)
 
   {-
