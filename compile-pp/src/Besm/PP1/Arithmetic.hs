@@ -1557,7 +1557,8 @@ arithCoder = do
 
     ai temp2 temp1 temp2
 
-    tSign temp2 builder builder
+    -- unnormalized exponent addition puts the operation code back
+    addE' temp2 builder builder
 
     clcc (op 111)
   {-
