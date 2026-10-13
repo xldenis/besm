@@ -144,7 +144,7 @@ pp3_1 = do
 
   -- Probably need to make cellA global for this to work
   selTemplate <- local "sel_template" (Template $ TN (Absolute 1) currentInstr UnNormalized)
-  transTemplate <- local "trans_template" (Template $ TN cellA (Absolute 1) UnNormalized)
+  transTemplate <- local "trans_template" (Template $ TN currentInstr (Absolute 1) UnNormalized)
   -- masks for replacing one address of an instruction
   local "all-but-third" (Raw $ 0b11_1111 `B.shift` 33 B..|. 0b1_11_1111_1111 `B.shift` 22 B..|. 0b1_11_1111_1111 `B.shift` 11)
   local "all-but-first" (Raw $ 0b11_1111 `B.shift` 33 B..|. 0b1_11_1111_1111 `B.shift` 11 B..|. 0b1_11_1111_1111)
@@ -169,7 +169,8 @@ pp3_1 = do
   operator 1 $ do
     shift k0 (left 22) k0A1
     ai selTemplate k0A1 (op 46)  -- Form selection command
-    ai transTemplate finalK (op 47)  -- Form transmission command
+    -- transfer beginning at K0 + 1
+    ai transTemplate k0 (op 47)  -- Form transmission command
     tN' k0 counterK
     chain (op 2)
 
