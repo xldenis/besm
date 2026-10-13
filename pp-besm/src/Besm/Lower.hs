@@ -251,8 +251,9 @@ lowerVariableAddresses (S.VA blocks) =
           if off < 255
             then (FromStart, fromIntegral off)
             else
+              -- counted from the last cell
               if off > (size - 255)
-                then (FromEnd, fromIntegral $ size - off)
+                then (FromEnd, fromIntegral $ size - 1 - off)
                 else error "error"
        in
         VaInfo nm p1 p2 p3 diff dir
