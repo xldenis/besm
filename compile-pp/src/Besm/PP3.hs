@@ -131,7 +131,6 @@ pp3_1 = do
   cellC <- local "C" Cell
 
   currentInstr <- local "currentInstr" Cell
-  local "0x18" (Raw 0x18)
 
   counterK' <- local "counterK'" Cell
   fetchK <- local "fetchK" Cell
@@ -605,8 +604,11 @@ pp3_1 = do
   Op. 42 determines the case of selection of an open-parenthesis of a loop or the sign of an operator number, transferring control to op. 43
 
   -}
-  operator 42 $ do
-    comp (var "0x18") cellC (op 42) (op 44) 
+  operator 42 $ mdo
+    -- marker test
+    comp zero cellC (op 44) next
+    next <- compMod fetchK one (op 44) (op 43)
+    pure ()
   {-
 
   Op. 43 which adds 1 to cell B.
