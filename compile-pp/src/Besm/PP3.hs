@@ -135,6 +135,7 @@ pp3_1 = do
 
   counterK' <- local "counterK'" Cell
   fetchK <- local "fetchK" Cell
+  k0A1 <- local "K0 in A1" Cell
   let finalK = counterKlast
 
   -- op codes of Ma and Mb
@@ -165,11 +166,8 @@ pp3_1 = do
   Op. 1 sends K0 to counter K, in which is fixed the address of the last instruction selected from block K.
   -}
   operator 1 $ do
-    shift k0 (left 22) counterK
-    -- weirdly they end up flipped, and this screws everythign up
-    -- currently there's an off-by-one on these constants that *only* seems to affect these constants.
-    -- unclear why.
-    ai selTemplate counterK (op 46)  -- Form selection command
+    shift k0 (left 22) k0A1
+    ai selTemplate k0A1 (op 46)  -- Form selection command
     ai transTemplate finalK (op 47)  -- Form transmission command
     tN' k0 counterK
     chain (op 2)
