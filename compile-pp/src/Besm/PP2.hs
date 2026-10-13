@@ -71,8 +71,8 @@ mp2 = do
 
   local "shift-template" (Template (ShiftAll cellJ (right 22) cellJ))
   local "select-template" (Template (LogMult (var "selected") (var "addr-selectors") cellJ)) -- \^ ? ? ?
-  shiftIncr <- local "shift-incr" (Raw 0)
-  finalSelect <- local "final-select" (Raw 0)
+  shiftIncr <- local "shift-incr" (Template (ShiftAll zero (left 22) zero))
+  finalSelect <- local "final-select" (Template (LogMult (var "selected") (var "addr-selectors" `offAddr` 2) cellJ))
 
   -- local "p" Cell
   -- local "q" Cell
@@ -232,7 +232,7 @@ mp2 = do
   operator 8 $ do
     tN' finalSelect selectI
     sub' shiftI shiftIncr shiftI
-    -- sub' shiftI shiftIncr shiftI
+    sub' (op 16 `offAddr` 3) shiftIncr (op 16 `offAddr` 3) -- step shift: left 22 -> left 0
     chain (op 9)
   {-
   Op. 9 extracts the next address from the selected instruction, beginning
