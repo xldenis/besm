@@ -1,0 +1,26 @@
+# Storage block formed from constants of section 3 (`at 5`).
+
+xfail = "s: expected 21, got 0 (passes once IV-PP-3 is in)"
+
+program = '''
+1. Variable Addresses
+
+(a) Block a (3 cells) at 5
+
+<a_i> = 1.i
+
+2. Parameters
+
+i : i_in = 0, i_fin = 3
+
+3. List of Constants and Variable Quantities
+
+0, 3, 5, 7, 9, s
+
+4. Logical Scheme
+
+0 => s; [i s + a_i => s]; stop
+'''
+
+[expect.values]
+s = 21

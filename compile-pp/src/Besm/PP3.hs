@@ -163,8 +163,12 @@ pp3_1 = do
   local "1000"   (Raw $ unsafeFromBesmAddress "1000")
   local "0100"   (Raw $ unsafeFromBesmAddress "0100")
   local "019F"   (Raw $ unsafeFromBesmAddress "019F")
+  -- todo: derive P0* from the header table
+  p0final <- local "P0*" (Raw 0xF)
 
 
+  let vf = header `offAddr` 1
+  let cf = header `offAddr` 3
   let k0 = header `offAddr` 4
   {-
   Op. 1 sends K0 to counter K, in which is fixed the address of the last instruction selected from block K.
@@ -428,8 +432,9 @@ pp3_1 = do
 
   -}
   operator 26 $ do
-    -- K0* = C_f - V_f, K1* = K0* + 1
-    sub' (header `offAddr` 3) (header `offAddr` 1) (var "trueAddresses")
+    -- K0* = P0* + C_f - V_f, K1* = K0* + 1
+    sub' cf vf (var "trueAddresses")
+    add' (var "trueAddresses") p0final (var "trueAddresses")
     sub' (var "trueAddresses") k0 (var "I-PP-3 deltaK")
     ai (var "trueAddresses") one (var "trueAddresses")
     ai selTemplate k0A1 (op 46)
@@ -697,7 +702,6 @@ pp3_2 = do
   gammaBar <- global "gammaBar" Cell  -- 03E4
 
 
-  p0 <- local "P0" Cell          -- 0008
   -- c0 <- local "C0" Cell       -- 03EA (also Ko)
 
   -- hrrmmm 
@@ -743,20 +747,22 @@ pp3_2 = do
 
   local "const_0337" (Val 31)  -- Value 31 for comparison (2^5,F8)
   local "0x3FF" (Raw 0x03FF)  -- Value 03F0 for comparison
-  local "const_033A" (Raw 0x033A)  -- Forward address shift info mask (-2^0,000000FF)??
-  local "const_033C" (Raw 0x033C)  -- Old RPD end (2^1,11111111)???
-  local "const_033B" (Raw 0x34F)  
+  local "const_033A" (Raw 0x01000000FF) -- -2^0,000000FF
+  -- 2^1,11111111: print flag
+  local "const_033C" (Raw 0x0211111111)
+  -- R_0
+  local "const_033B" (Raw $ unsafeFromBesmAddress "11EF")
 
   local "const_0339" Cell
   local "mBar" Cell -- as far as i can tell this is *never* used again (unless its copied as part of an Ma / Mb???)
   local "const_03E7" Cell -- as far as i can tell this is never used again... highly sus 
 
-  cell_0005 <- local "cell_0005" Cell -- unclear who sets this (pp2)
+  -- standard cell 0005: code of the last engaged working cell
+  let cell_0005 = header `offAddr` (-2)
 
   -- 0334: ,TN 0010 03F0
   fetchTemplate <- local "fetchTemplate" (Template $ TN (var "programme") cell_03F0 UnNormalized)
-  -- 0334: ,TN 0010 03F0
-  returnTemplate <- local "returnTemplate" (Template (TN cell_03F0 (var "programme") UnNormalized))
+  returnTemplate <- local "returnTemplate" (Template (TN cellB (var "programme") UnNormalized))
   counterTemplate <- local "counterTemplate" (Raw 0xF)
 
   {-
@@ -786,24 +792,25 @@ pp3_2 = do
     - ....
   -}
 
-  -- local "0006" Cell -- todo: figure out who sets this! 
   operator 1 $ do
-    -- check these offsets!!!
+    -- header = 0007: c1 = 0009, vf = 0008, cf = 000A, k0 = 000B, kf = 000C, gamma0 = 000D, 0006 = γ_c
     -- /Pₓ +1 /  - P₀  =P+1
     sub' c1 vf (var "0001")
     -- P
     sub' (var "0001") one pBar
-    tN' pBar c0final
+    -- C₀* = P₀* + P̄
+    add' pBar counterTemplate c0final
     -- Cₓ - P₀ =C+P=Cₓ=Ko
     sub' cf vf k0final
 
     -- (C+P) -P = C
     sub' k0final pBar cBar
+    -- K₀* = P₀* + P̄ + C̄
+    add' k0final counterTemplate k0final
     -- K = Kₓ - K₀
     sub' kf k0 kBar
-    -- γbar
-    --    v-- this is meant to be 0006
-    sub' gamma0 gamma0 gammaBar  -- this must mean metadata left from pp-2 for pp3 to read or i-pp-3
+    -- γbar = γ_c - γ_0
+    sub' (header `offAddr` (-1)) gamma0 gammaBar
     -- 0 constant
     tN' oBar o
     -- (P+C) + K = Kₓ =Gamma₀*
@@ -822,8 +829,8 @@ pp3_2 = do
     will be printed information on the storage blocks.
   -}
   operator 2 $ do
-    -- ΔС = -Пₖ
-    tMin' vf deltaC
+    -- ΔC = P₀* - V_f
+    sub' counterTemplate vf deltaC
     -- ΔС with order 31
     addE' deltaC (op 9) (var "const_0339")
     -- Loading fetch command from array П
@@ -924,7 +931,7 @@ pp3_2 = do
     -- Print information about array :М⁽ⁱ⁾
     -- part of mp-3
     callRtc printSubroutine_03a4 printEntry_039c
-    -- empty -- why was this left in?
+    empty
     chain (op 13)
 
   {-
@@ -974,26 +981,25 @@ pp3_2 = do
   -}
   operator 17 $ do
     -- Fetch counter < Пk ? YES - op 3
-    comp fetchCounter p0 (op 3) (op 18)
+    comp fetchCounter vf (op 3) (op 18)
 
   {-
     Op. 18 forms Mbar, R_O*, Rbar and R_f*.
   -}
   operator 18 $ do
-    -- (P/d)_к = Mк
-    sub' m1 one m0final
-    -- М = M_к - М_0
-    sub' m0final o0final (var "mBar")
-    -- (P/d)_к = Mк + P/d
-    -- not sure where 0x3EE is from and whether there's a well known value associated
-    sub' m0final cell_0005 r0final
+    -- R_0* = M_1^(l+1)* - 1 and M̄ = R_0* - M_0*
+    sub' m1 one r0final
+    sub' r0final m0final (var "mBar")
+    -- R̄ = [0005] - r and R_f* = R_0* + R̄
+    sub' cell_0005 (var "const_033B") (var "const_03E7")
+    add' r0final (var "const_03E7") rffinal
     chain (op 19)
 
   {-
     Op. 19 compares R_f* with 03FF
   -}
   operator 19 $ do
-    comp (var "0x3FF") r0final (op 20) (op 21)
+    comp (var "0x3FF") rffinal (op 20) (op 21)
 
   {-
     Op. 20 is a check stop for R_f* > 03FF.
@@ -1006,16 +1012,13 @@ pp3_2 = do
     Op. 21 calculates the corrections Δ ɣ, Δ R, Δ K.
   -}
   operator 21 $ do
-    -- ΔГ = Г₀ - ɣ₀
-    -- need to correct the header offsets
-    sub' k0 gamma0 deltaGamma -- todo: this is out of whack
-    -- Δ(P/d) = (P/ya)₀ - (P/ya)ₑ old
-    sub' m0final (var "const_033B") deltaRPD
+    -- ΔГ = Г₀* - ɣ₀
+    sub' gamma0final gamma0 deltaGamma
+    -- Δ(P/d) = (P/ya)₀ - (P/ya)₀ old
+    sub' r0final (var "const_033B") deltaRPD
     -- ΔК = Кf - Кo (strange...)
     sub' k0final k0 deltaK
     -- inlined end to op 21
-    -- header value is off.. this should be 0005
-    tN' (header `offAddr` 5) (var "const_03E7")
     -- Exit from program to MP-3
     cccc (Procedure "MP-3" (op 3))
 
@@ -1547,6 +1550,8 @@ pp3_4 = do
 
   -- todo: where is this written
   p0 <- local "P0" Cell          -- 0x3E8
+  -- P₀*, the cell before block P
+  const_000F <- local "const_000F" (Raw 0xF)
   pBar <- extern "Pbar"  -- 03E1
   cBar <- extern "Cbar"  -- 03E2
   let c0final = var "final-header"             -- 03E9
@@ -1561,8 +1566,7 @@ pp3_4 = do
   Op. 1 carries out the prepatory instructions.
   -}
   operator 1 $ do
-    tN' zero p0
-    tN' pBar c0final
+    tN' const_000F p0
     tN' transferCounter cell_0004
     chain (op 2)
 

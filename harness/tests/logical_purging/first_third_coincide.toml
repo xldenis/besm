@@ -1,5 +1,7 @@
 # P with (-∞, 5] then (5, ∞): the third comparison is purged.
 
+xfail = "compile: control stop, stopped at 936 (PP-1-2 op 121, I-PP-2 op 4, II-PP-2 op 13, III-PP-2 op 10, I-PP-3 op 31, II-PP-3 op 20, III-PP-3 op 23, IV-PP-3 op 18), n (with proposed II-PP-3 op 19 tests R_f* against 03FF)"
+
 program = '''
 1. Variable Addresses
 

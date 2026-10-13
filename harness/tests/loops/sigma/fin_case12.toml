@@ -1,7 +1,5 @@
 # j_fin depending on the outer parameters i and m.
 
-xfail = "c: expected 27, got 0 (passes once II-PP-3 is in)"
-
 program = '''
 1. Variable Addresses
 
