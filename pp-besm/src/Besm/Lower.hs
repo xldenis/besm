@@ -298,8 +298,16 @@ lowerVariableAddresses (S.VA blocks) =
 
 lowerParameters = map lowerParameter
  where
-  lowerParameter (S.InFin var init fin) = InFin (S.unVar var) (QA . T.pack $ show init) (QA . T.pack $ show fin)
-  lowerParameter (S.Characteristic var op init a b) = undefined
+  lowerParameter (S.InFin var init fin) = InFin (S.unVar var) (lowerBound init) (lowerBound fin)
+  lowerParameter (S.Characteristic var op init a b) =
+    CharacteristicLoop (S.unVar var) (comparisonCode op) (lowerBound init) (lowerVariable a) (lowerVariable b)
+
+  lowerBound (S.BConst c) = QA . T.pack $ show c
+  lowerBound (S.BVar v) = lowerVariable v
+
+  comparisonCode S.Comparison = OpC (mkBV knownNat 0x14)
+  comparisonCode S.ModuliComparison = OpC (mkBV knownNat 0x15)
+  comparisonCode S.WordComparison = OpC (mkBV knownNat 0x34)
 
 lowerSchema :: S.LogicalSchema -> [Operator]
 lowerSchema (S.Loop var ls) = LoopOpen (QA $ T.singleton var) : lowerSchema ls ++ [LoopClose]

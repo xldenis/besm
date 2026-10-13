@@ -155,15 +155,19 @@ parameterSection = section "Parameters" (many parameterDecl)
 parameterDecl :: Parser Parameter
 parameterDecl = inFin <|> characteristic
 
+-- | A bound of a loop: a constant or a quantity of section 3.
+loopBound :: Parser Bound
+loopBound = BConst <$> integer <|> BVar <$> variable
+
 -- | A parameter consisting only of upper and lower bounds.
 inFin :: Parser Parameter
 inFin = try $ do
   var <- simpleVar
   symbol ":"
 
-  init <- lexeme (string (unVar var) <* string "_in") *> symbol "=" *> integer
+  init <- lexeme (string (unVar var) <* string "_in") *> symbol "=" *> loopBound
   symbol ","
-  fin <- lexeme (string (unVar var) <* string "_fin") *> symbol "=" *> integer
+  fin <- lexeme (string (unVar var) <* string "_fin") *> symbol "=" *> loopBound
   scn
 
   return $ InFin var init fin
@@ -175,7 +179,7 @@ characteristic :: Parser Parameter
 characteristic = do
   var <- simpleVar
   symbol ":"
-  init <- lexeme (string (unVar var) <* string "_in") *> symbol "=" *> integer
+  init <- lexeme (string (unVar var) <* string "_in") *> symbol "=" *> loopBound
   symbol ","
 
   a <- variable

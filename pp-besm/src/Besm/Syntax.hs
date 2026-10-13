@@ -40,8 +40,11 @@ data SimpleExpr a
   deriving (Show, Eq, Functor, Foldable)
 
 data Parameter
-  = InFin Variable Int Int
-  | Characteristic Variable ComparisonOp Int Variable Variable
+  = InFin Variable Bound Bound
+  | Characteristic Variable ComparisonOp Bound Variable Variable
+  deriving (Show, Eq)
+
+data Bound = BConst Int | BVar Variable
   deriving (Show, Eq)
 
 paramVar :: Parameter -> Variable
@@ -169,7 +172,8 @@ prettyParameter (Characteristic var op init a b) = pretty (unVar var) <+> pretty
   prettyComp WordComparison = pretty ",<"
   prettyComp ModuliComparison = pretty "|<|"
 
-bound v sub val = pretty v <> pretty "_" <> pretty sub <+> pretty "=" <+> pretty val
+bound v sub (BConst val) = pretty v <> pretty "_" <> pretty sub <+> pretty "=" <+> pretty val
+bound v sub (BVar val) = pretty v <> pretty "_" <> pretty sub <+> pretty "=" <+> pretty (unVar val)
 
 prettyConstants :: Pretty b => [SimpleExpr b] -> Doc a
 prettyConstants cs =
