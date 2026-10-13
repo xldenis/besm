@@ -423,7 +423,7 @@ pp1_1 = do
   -}
 
   operator 31 $ do
-    compWord cellY' two (op 34) (op 32)
+    comp two cellY' (op 34) (op 32)
 
   {-
   Op. 32 constructs the last CCCC.
