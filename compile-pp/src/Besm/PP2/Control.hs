@@ -320,9 +320,9 @@ pp2_2 = mdo
   operator 35 $ do
     clcc betaTransfer
 
-  local "ai-template" (Template (AI (Absolute 0x001) one (Absolute 0x001)))
+  local "ai 0001 10B9 0001" (Template (AI (Absolute 0x001) one (Absolute 0x001)))
   operator 36 $ do
-    tN' (var "ai-template") gammaBuilder
+    tN' (var "ai 0001 10B9 0001") gammaBuilder
 
   operator 37 $ do
     clcc betaTransfer
