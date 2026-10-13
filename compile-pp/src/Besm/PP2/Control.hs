@@ -66,7 +66,7 @@ pp2_2 = mdo
   -}
   operator 1 $ do
     -- these two instructions are taken from Appendix 3.2 Negative Address-Modification Constants (p 314)
-    add' (Absolute 0x1169) cellQ cellQ
+    add' negAddrModifConstant cellQ cellQ
     ai cellQ one cellQ
 
     ai cellP cellQ gammaBuilder
