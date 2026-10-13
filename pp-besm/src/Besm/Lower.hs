@@ -189,6 +189,12 @@ data Constant
 toWord11 :: Int -> Word11
 toWord11 i = W $ mkBV knownNat (fromIntegral i)
 
+-- head addresses are not in twos complement but sign and magnitude
+toStepWord11 :: Int -> Word11
+toStepWord11 i
+  | i < 0 = W $ mkBV knownNat (0x400 + fromIntegral (Prelude.abs i))
+  | otherwise = toWord11 i
+
 lowerOpSign :: S.OperatorSign -> OperatorSign
 lowerOpSign = OS . unWord11 . toWord11 . S.fromOperatorSign
 
@@ -236,7 +242,7 @@ lowerVariableAddresses (S.VA blocks) =
       let
         [a, b, c] = take 3 $ (irSlopes $ NL.head group) ++ repeat 0
        in
-        Head (toWord11 a) (toWord11 b) (toWord11 c) (NL.map lowerVariableAddress group)
+        Head (toStepWord11 a) (toStepWord11 b) (toStepWord11 c) (NL.map lowerVariableAddress group)
 
     lowerVariableAddress (VAIR nm off _ vars) =
       let
