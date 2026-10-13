@@ -427,6 +427,8 @@ pp3_1 = do
     sub' (header `offAddr` 3) (header `offAddr` 1) (var "trueAddresses")
     sub' (var "trueAddresses") k0 (var "I-PP-3 deltaK")
     ai (var "trueAddresses") one (var "trueAddresses")
+    ai selTemplate k0A1 (op 46)
+    ai transTemplate k0 (op 47)
     tN' k0 counterK
     chain (op 27)
   {-
@@ -458,6 +460,7 @@ pp3_1 = do
   -}
   operator 29 $ do
     clcc (op 47)
+    ai (op 47) one (op 47)
     ai (var "trueAddresses") one (var "trueAddresses")
     chain (op 32)
   {-
@@ -483,6 +486,7 @@ pp3_1 = do
 
   -}
   operator 32 $ do
+    ai (op 46) oneFirstAddr (op 46)
     comp counterK counterKlast (op 27) (op 33)
   {-
 
