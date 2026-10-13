@@ -632,7 +632,8 @@ pp3_1 = do
 
   -}
   operator 44 $ do
-    comp zero counterK' (op 41) (op 45)
+    ai (op 41) oneFirstAddr (op 41)
+    comp counterK' delta (op 41) (op 45)
 
   {-
 
