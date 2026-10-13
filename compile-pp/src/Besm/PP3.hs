@@ -156,6 +156,8 @@ pp3_1 = do
   local "0200"   (Raw $ unsafeFromBesmAddress "0200")
   local "1200"   (Raw $ unsafeFromBesmAddress "1200")
   local "1000"   (Raw $ unsafeFromBesmAddress "1000")
+  local "0100"   (Raw $ unsafeFromBesmAddress "0100")
+  local "019F"   (Raw $ unsafeFromBesmAddress "019F")
 
 
   let k0 = header `offAddr` 4
@@ -491,7 +493,9 @@ pp3_1 = do
 
   -}
   operator 34 $ mdo
-    comp cellA (var "1200") exit (op 35)
+    -- operator numbers are coded 0100-019F
+    comp cellA (var "0100") exit next
+    next <- comp (var "019F") cellA exit (op 35)
     exit <- jcc
     pure ()
   {-
