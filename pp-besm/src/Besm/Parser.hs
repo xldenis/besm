@@ -451,7 +451,13 @@ schemaOpTable =
     ]
   ,
     [ prefix (symbol "sqrt") Sqrt
+    , prefix (try $ symbol "sign") Sign
+    , prefix (try $ symbol "cot") Cot
+    , prefix (try $ symbol "cos") Cos
+    , Prefix (ChangeExp <$> (try (symbol "ce" *> lookAhead (satisfy (`elem` ['0' .. '9']))) *> integer))
+    , Prefix (ShiftMant <$> (try (symbol "shift" *> lookAhead (satisfy (`elem` ['0' .. '9']))) *> integer))
     , suffix (symbol "^3") Cube
+    , suffix (symbol "^2") Square
     ]
   ,
     [ binary (symbol "*") Times

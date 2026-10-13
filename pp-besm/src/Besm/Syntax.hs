@@ -104,6 +104,12 @@ data SchemaExpr
   | Mod SchemaExpr
   | Sqrt SchemaExpr
   | Cube SchemaExpr
+  | Square SchemaExpr
+  | Sign SchemaExpr
+  | Cot SchemaExpr
+  | Cos SchemaExpr
+  | ChangeExp Int SchemaExpr -- CE_n: change of the exponent by n
+  | ShiftMant Int SchemaExpr -- <-_n: shift of the mantissa by n places
   | Paren SchemaExpr
   deriving (Show, Eq)
 
@@ -279,6 +285,12 @@ prettyExp (Paren e) = parens (prettyExp e)
 prettyExp (Mod e) = pretty "mod" <+> prettyExp e
 prettyExp (Sqrt e) = pretty "sqrt" <+> prettyExp e
 prettyExp (Cube e) = prettyExp e <> pretty "^3"
+prettyExp (Square e) = prettyExp e <> pretty "^2"
+prettyExp (Sign e) = pretty "sign" <+> prettyExp e
+prettyExp (Cot e) = pretty "cot" <+> prettyExp e
+prettyExp (Cos e) = pretty "cos" <+> prettyExp e
+prettyExp (ChangeExp n e) = pretty "ce" <+> pretty n <+> prettyExp e
+prettyExp (ShiftMant n e) = pretty "shift" <+> pretty n <+> prettyExp e
 
 prettyOpSign = pretty . toHex . fromOperatorSign
  where

@@ -356,6 +356,12 @@ lowerExp (S.Form v) = [Arith TransformToDecimal, Parameter (lowerQuantity v)]
 lowerExp (S.Mod v) = Arith Mod : lowerExp v
 lowerExp (S.Sqrt v) = Arith SquareRoot : lowerExp v
 lowerExp (S.Cube v) = lowerExp v ++ [Arith Cube] -- x^3 is written after its operand
+lowerExp (S.Square v) = lowerExp v ++ [Arith Square]
+lowerExp (S.Sign v) = Arith Sign : lowerExp v
+lowerExp (S.Cot v) = Arith Cotan : lowerExp v
+lowerExp (S.Cos v) = Arith Cos : lowerExp v
+lowerExp (S.ChangeExp n v) = Arith (ChangeExponent (fromIntegral n)) : lowerExp v
+lowerExp (S.ShiftMant n v) = Arith (ShiftMantissa (fromIntegral n)) : lowerExp v
 lowerExp (S.Paren v) = [Arith LParen] ++ lowerExp v ++ [Arith RParen]
 
 -- | Groups runs of k >= 2 parentheses into one multiple parenthesis (02 k or 06 k).
