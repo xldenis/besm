@@ -1390,7 +1390,7 @@ pp3_3 = do
   -}
   operator 33 $ mdo
     -- [ - | 1000 | - | 00FF ]
-    const_02FF <- local "const_02FF"  (Raw 0b000_000_1_00_0000_0000_0_00_0000_0000_0_00_0000_0000)
+    const_02FF <- local "const_02FF"  (Raw 0b000_000_1_00_0000_0000_0_00_0000_0000_0_00_1111_1111)
     shift cellC (left 22) cellX
     ai relocationTemplate cellX next
     next <- empty
