@@ -68,7 +68,8 @@ pp1_1 = do
   local "Y" Cell
   local "Y'" Cell
   local "0202" (Raw 0x202)
-  local "firstAndSndAddr" (Raw 0)
+  -- contains all 1 in the opcode and first two address slots
+  local "opAndFirstAndSndAddr" (Raw 0x7FFFFFF800)
   global "scratch-cell-1" Cell
   global "scratch-cell-2" Cell
   global "scratch-cell-3" Cell
@@ -147,7 +148,7 @@ pp1_1 = do
   -}
 
   operator 4 $ do
-    compWord zero cellB (op 12) (op 5)
+    comp zero cellB (op 12) (op 5)
 
   {-
     We shall term a comparison containing "x" in the first address a direct
@@ -217,14 +218,10 @@ pp1_1 = do
   Therefore we need to check 4 <= y <= 8
   -}
 
-  operator 14 $ mdo
-    comp cellY four (op 15) template -- if Y < 4 then next else apply template
-    template <- block $ do
-      ce' cellB (Absolute 0x14) alpha1
+  operator 14 $ do
+    ce' cellB (Absolute 0x14) alpha1
 
-      chain (op 15)
-
-    return ()
+    chain (op 15)
   {-
   Op. 15 for y = 8 transfers control to op. 19, forming for this case the
   output inverse comparison.
@@ -237,7 +234,7 @@ pp1_1 = do
   -}
 
   operator 15 $ do
-    comp cellY eight (op 16) (op 19) -- if y < 8 then (op 19) else (op 16)
+    comp four cellY (op 19) (op 16)
 
   {-
 
@@ -385,7 +382,7 @@ pp1_1 = do
   -}
 
   operator 28 $ do
-    compWord two cellY' (op 29) (op 30)
+    comp two cellY' (op 30) (op 29)
 
   {-
   For y' != 3, ie for y'=2, (y = 2, y =18)
@@ -425,7 +422,7 @@ pp1_1 = do
   -}
 
   operator 31 $ do
-    compWord cellY' two (op 34) (op 32)
+    comp two cellY' (op 34) (op 32)
 
   {-
   Op. 32 constructs the last CCCC.
@@ -460,7 +457,6 @@ pp1_1 = do
   let temp3 = Unknown "scratch-cell-3"
 
   operator 35 $ do
-    let firstAndSndAddr = Unknown "firstAndSndAddr"
     bitAnd cellK1 firstAndSndAddr temp1
     bitAnd cellK2 firstAndSndAddr temp2
     bitAnd cellK3 firstAndSndAddr temp3
@@ -476,7 +472,7 @@ pp1_1 = do
   -}
 
   operator 36 $ do
-    compWord cellK1 unity (op 42) (op 37)
+    comp temp1 one (op 42) (op 37)
 
   {-
   If K_1 is comparison then op. 37 and op. 38 verify if the first two
@@ -490,7 +486,10 @@ pp1_1 = do
   and second address separately.
   -}
   operator 37 $ do
-    compWord temp1 temp2 (op 39) (op 41)
+    comp temp1 temp2 (op 39) (op 38)
+
+  operator 38 $ do
+    comp temp2 temp1 (op 39) (op 41)
 
   {-
   In the case of non-coincidence
@@ -498,8 +497,10 @@ pp1_1 = do
   Op. 39 verifies if the first two addresses of instructions K_1 and K_3
   coincide.
   -}
-  operator 39 $ do
-    compWord temp1 temp3 (op 42) (op 40)
+  operator 39 $ mdo
+    comp temp1 temp3 (op 42) next
+    next <- comp temp3 temp1 (op 42) (op 40)
+    pure ()
 
   {-
 
@@ -601,7 +602,7 @@ pp1_1 = do
   -}
 
   operator 6 $ do
-    comp (Absolute 0x110F) alpha2 (op 7) (op 8)
+    comp (Absolute $ unsafeFromBesmAddress "110F") alpha2 (op 8) (op 7)
 
   {-
   Op. 7 places the instruction
@@ -621,8 +622,7 @@ pp1_1 = do
   -}
 
   operator 8 $ do
-    let firstAndSndAddr = Unknown "firstAndSndAddr"
-    bitAnd alpha3 firstAndSndAddr alpha3
+    bitAnd alpha3 (Unknown "opAndFirstAndSndAddr") alpha3
 
     ai alpha3 constantN alpha3
 
@@ -640,7 +640,7 @@ pp1_1 = do
   Op. 10 adds 1 to the counter of concluding transfers.
   -}
   operator 10 $ do
-    add' unity counterTransfer counterTransfer
+    add unity counterTransfer counterTransfer
 
   {-
     Op. 11, using the counter of concluding transfers, ensures repitition of

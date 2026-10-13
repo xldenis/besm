@@ -474,6 +474,11 @@ secondAddr = Absolute $ unsafeFromBesmAddress "116E"
 thirdAddr :: Address
 thirdAddr = Absolute $ unsafeFromBesmAddress "116F"
 
+-- | A bitmask to select the first and second addresses of a cell
+firstAndSndAddr :: Address
+firstAndSndAddr = Absolute $ unsafeFromBesmAddress "1168"
+
+
 negAddrModifConstant :: Address
 negAddrModifConstant = Absolute $ unsafeFromBesmAddress "1169"
 

@@ -1,0 +1,28 @@
+# Return transfer of control `N\=` after the stop.
+
+xfail = "K: expected 8 words, got 10"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+0, 1, 10, x
+
+4. Logical Scheme
+
+0 => x; x + 1 => x; stop; L0110 x + 10 => x; 0110\=
+'''
+
+[expect.values]
+x = 1
+
+[expect.k]
+instructions = 8
+contains = ["^AI 1295 0 24$", "^0 0 0 0$"]
