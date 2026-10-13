@@ -129,7 +129,10 @@ pp1_3 = do
   -}
 
   operator 6 $ mdo
-    ce' workingCode (Absolute 0xC) clear
+    -- constructs β_u = 11F0 + (u−1) - (11F0 − β₁) = β₁ + u − 1 =  β_u
+    sub' workingCode (Unknown "r") cellS
+    -- construct a TN 0 β_i in `clear`
+    ce' cellS (Absolute 0xC) clear
     clear <- empty
     return ()
   {-
