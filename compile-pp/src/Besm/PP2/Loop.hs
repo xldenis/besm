@@ -576,7 +576,7 @@ pp2_1 = do
   let template5 = Unknown "+ _ 0001 _"
 
   operator 31 $ do
-    add' unity cellS cellS
+    ai cellS one cellS
 
     clcc alphaTransfer
 
