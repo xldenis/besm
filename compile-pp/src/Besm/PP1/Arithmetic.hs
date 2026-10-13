@@ -765,14 +765,13 @@ arithCoder = do
   to op. 56 as logn as the code of a single or multiple open-parentheses does
   not appear in cell E.
   -}
-
-  operator 57 $ do
+  operator 57 $ mdo
     let two = Unknown "2"
+        x = Unknown "scratch-cell-1"
 
-    tN' cellE cellF
-    shift cellF (right 22) cellF
-
-    comp two cellF (op 56) (op 58)
+    comp x one (op 56) upper
+    upper <- comp two x (op 56) (op 58)
+    return ()
 
   {-
 
