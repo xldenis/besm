@@ -58,6 +58,8 @@ pp2_2 = mdo
 
   counterK <- extern "k"
 
+  iinShifted <- extern "iinShifted"
+
   cellU <- extern "U"
   cellV <- extern "V"
 
@@ -179,7 +181,7 @@ pp2_2 = mdo
   Op. 15 verifies if i_in is equal to zero (YES -- op. 16, NO -- op. 18)
   -}
   operator 15 $ do
-    compMod zero wm (op 18) (op 16)
+    compMod zero iinShifted (op 18) (op 16)
   {-
   Op. 16 forms the instruction for dispatch of the intial value of the variable
   instruction.
@@ -352,7 +354,6 @@ pp2_2 = mdo
   Op. 44 verifies if i_in = 0 (YES -- exit from block II-PP-2, NO -- op. 18).
   -}
 
-  iinShifted <- extern "iinShifted"
   operator 44 $ mdo
     compMod zero iinShifted (op 18) b
 
