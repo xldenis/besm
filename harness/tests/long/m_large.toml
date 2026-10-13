@@ -1,0 +1,26 @@
+# A block of 900 cells fits.
+
+xfail = "compile: control stop, stopped at 936 (PP-1-2 op 121, I-PP-2 op 4, II-PP-2 op 13, III-PP-2 op 10, I-PP-3 op 31, II-PP-3 op 20, III-PP-3 op 10, IV-PP-3 op 18), n"
+
+program = '''
+1. Variable Addresses
+
+(a) Block a (900 cells)
+
+<a_0> = 0
+<a_1> = 1
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+5, 6, p, q
+
+4. Logical Scheme
+
+5 => a_0; 6 => a_1; a_0 => p; a_1 => q; stop
+'''
+
+[expect.values]
+p = 5
+q = 6

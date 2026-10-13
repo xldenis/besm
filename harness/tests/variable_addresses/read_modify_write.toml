@@ -1,7 +1,5 @@
 # Updating a block in place with the parameter: a_i + i => a_i.
 
-xfail = "loop markers (open-parenthesis words) left in block K; executing one traps"
-
 program = '''
 1. Variable Addresses
 

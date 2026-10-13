@@ -1,7 +1,5 @@
 # <a_ij> = 3.i + 1.j filled in loop order gives 0..5 in storage order.
 
-xfail = "loop markers (open-parenthesis words) left in block K; executing one traps"
-
 program = '''
 1. Variable Addresses
 

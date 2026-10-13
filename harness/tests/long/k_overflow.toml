@@ -1,0 +1,28 @@
+# 450 formulas overflow block K.
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+1, 2, a, b, c
+
+4. Logical Scheme
+
+1 => a; 2 => b;
+L0100 a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c;
+L0101 a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c;
+L0102 a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c;
+L0103 a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c;
+L0104 a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c; a + b => c;
+stop
+'''
+
+[expect]
+compile_stop = "MP-1 op 14"

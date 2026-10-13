@@ -1,7 +1,5 @@
 # Writing a block in a loop, reading it back with constant subscripts.
 
-xfail = "loop markers (open-parenthesis words) left in block K; executing one traps"
-
 program = '''
 1. Variable Addresses
 

@@ -1,7 +1,5 @@
 # Loop with i_in = 1.
 
-xfail = "compile: expected stopped, got OutOfBounds / ,TN   1409       778 (passes once IV-PP-3 is in)"
-
 program = '''
 1. Variable Addresses
 

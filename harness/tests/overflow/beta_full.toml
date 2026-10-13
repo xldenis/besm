@@ -1,7 +1,5 @@
 # Block β at capacity.
 
-xfail = "compile: control stop, stopped at 849 (PP-1-2 op 71, MP-2 op 38), not the end of IV-PP-3 (passes once IV-PP-3 is in)"
-
 program = '''
 1. Variable Addresses
 

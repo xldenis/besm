@@ -1,7 +1,5 @@
 # Reading a block in a loop (examples/variable_address.pp, extended).
 
-xfail = "loop markers (open-parenthesis words) left in block K; executing one traps"
-
 program = '''
 1. Variable Addresses
 

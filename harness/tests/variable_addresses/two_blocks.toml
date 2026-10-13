@@ -1,7 +1,5 @@
 # Two blocks indexed by the same parameter: b_i = a_i + a_i.
 
-xfail = "loop markers (open-parenthesis words) left in block K; executing one traps"
-
 program = '''
 1. Variable Addresses
 

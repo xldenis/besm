@@ -1,7 +1,5 @@
 # Summing a 2 x 2 block through a two-parameter address.
 
-xfail = "loop markers (open-parenthesis words) left in block K; executing one traps"
-
 program = '''
 1. Variable Addresses
 

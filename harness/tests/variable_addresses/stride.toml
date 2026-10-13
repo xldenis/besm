@@ -1,7 +1,5 @@
 # <a_i> = 2.i only touches even cells.
 
-xfail = "compiled programme traps with OutOfBounds (I 26 0 706)"
-
 program = '''
 1. Variable Addresses
 

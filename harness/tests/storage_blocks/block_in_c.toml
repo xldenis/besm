@@ -1,7 +1,5 @@
 # Storage block formed from constants of section 3 (`at 5`).
 
-xfail = "s: expected 21, got 0 (passes once IV-PP-3 is in)"
-
 program = '''
 1. Variable Addresses
 

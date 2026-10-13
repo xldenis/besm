@@ -1,7 +1,5 @@
 # Dot product of two blocks.
 
-xfail = "compiled programme runs into an empty word in block K"
-
 program = '''
 1. Variable Addresses
 
