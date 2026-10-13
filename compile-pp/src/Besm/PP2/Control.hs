@@ -394,7 +394,7 @@ pp2_2 = mdo
   -}
   operator 48 $ do
     bitAnd (op 46) firstAddr fixedConstant
-    shift' fixedConstant (right 22) fixedConstant
+    shift' fixedConstant (right 11) fixedConstant
   {-
   Op. 49 ensures transfer to selection of the following constant.
   -}
