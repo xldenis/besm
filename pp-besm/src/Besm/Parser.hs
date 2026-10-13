@@ -116,9 +116,11 @@ variableAddressBlock = do
   symbol (T.singleton letter)
 
   numCells <- parens (integer <* symbol "cells")
+  -- optional `at q`: the block starts at quantity q
+  start <- optional (symbol "at" *> (T.pack . show <$> integer <|> T.singleton <$> lexeme letterChar))
   scn
 
-  Block numCells . NL.fromList <$> some variableAddress
+  Block numCells start . NL.fromList <$> some variableAddress
 
 variableAddress :: Parser (Text, SimpleExpr Char)
 variableAddress = do

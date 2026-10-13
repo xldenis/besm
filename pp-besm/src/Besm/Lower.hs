@@ -128,6 +128,7 @@ newtype Word11 = W {unWord11 :: BV 11}
 
 data AddressBlock = MainHead
   { blockSize :: Word11
+  , blockStart :: Maybe Quantity -- ^ first quantity of block C forming the block, if any
   , heads :: NonEmpty BlockHead
   }
   deriving (Show)
@@ -234,7 +235,7 @@ lowerVariableAddresses (S.VA blocks) =
     , loopParameters = [] -- the high level AST doesnt even attempt to parse these!
     }
  where
-  lowerVariableAddressBlock (S.Block size vars) = MainHead (toWord11 size) lowerHeads
+  lowerVariableAddressBlock (S.Block size start vars) = MainHead (toWord11 size) (QA <$> start) lowerHeads
    where
     lowerHeads = NL.fromList $ map lowerHead groupedVars
 

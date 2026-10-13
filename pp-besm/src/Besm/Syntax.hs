@@ -29,7 +29,8 @@ data ParsedProgramme = P
 newtype VASection = VA [Block]
   deriving (Show, Eq)
 
-data Block = Block Int (NonEmpty (Text, SimpleExpr Char))
+-- | A storage block: its size, optionally the quantity at which it starts, and its variable addresses.
+data Block = Block Int (Maybe Text) (NonEmpty (Text, SimpleExpr Char))
   deriving (Show, Eq)
 
 data SimpleExpr a
@@ -147,12 +148,13 @@ prettyVASection (VA blocks) =
       : intersperse mempty (zipWith prettyVABlock ['a' ..] blocks)
 
 prettyVABlock :: Char -> Block -> Doc a
-prettyVABlock c (Block ix vars) =
+prettyVABlock c (Block ix start vars) =
   nest 2 . vcat $
     parens (pretty c)
       <+> pretty "Block"
       <+> pretty c
       <+> parens (pretty ix <+> pretty "cells")
+      <+> maybe mempty (\q -> pretty "at" <+> pretty q) start
       : mempty
       : map (\(var, expr) -> angles (pretty var) <+> pretty "=" <+> prettySimpleExpr expr) (NL.toList vars)
 

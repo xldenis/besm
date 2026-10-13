@@ -285,8 +285,9 @@ blockV :: QuantityAddresses -> BlockV -> [BV 39]
 blockV qa (V varAddrs loopParams) = (varAddrs >>= encodeMainHead qa) ++ (loopParams >>= encodeLoopParams qa)
 
 encodeMainHead :: QuantityAddresses -> AddressBlock -> [BV 39]
-encodeMainHead qa (MainHead size heads) =
-  buildInstruction (BV.mkBV knownNat 0x01F) (BV.zero knownNat) (unWord11 size) (BV.zero knownNat)
+encodeMainHead qa (MainHead size start heads) =
+  -- third address: 0 for a block of block M, else the code of its first quantity in block C
+  buildInstruction (BV.mkBV knownNat 0x01F) (BV.zero knownNat) (unWord11 size) (maybe (BV.zero knownNat) (quantityOffsetBits qa) start)
     : (encodeHead qa =<< NonEmpty.toList heads)
 
 encodeHead :: QuantityAddresses -> BlockHead -> [BV 39]
