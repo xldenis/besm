@@ -392,7 +392,7 @@ pp2_1 = do
   and sets it in the standard cell S.
   -}
   operator 19 $ do
-    ce j (Absolute 0x14) cellS
+    ce' j' (Absolute 0xC) cellS
 
     chain (op 32)
 
@@ -407,7 +407,7 @@ pp2_1 = do
   -}
   operator 20 $ do
     ai i0 j cellS
-    ce cellS (Absolute 0x1) cellS
+    ce' cellS (Absolute 0x1) cellS
 
     chain (op 32)
   {-
@@ -421,7 +421,7 @@ pp2_1 = do
   -}
   operator 21 $ do
     ai a j cellS
-    ce cellS (Absolute 0x3) cellS
+    ce' cellS (Absolute 0x3) cellS
 
     chain (op 22)
 
@@ -468,7 +468,7 @@ pp2_1 = do
   -}
   operator 26 $ do
     ai j k cellS
-    ce cellS (Absolute 1) cellS
+    ce' cellS (Absolute 1) cellS
 
     chain (op 22)
 
