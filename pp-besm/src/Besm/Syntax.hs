@@ -29,7 +29,8 @@ data ParsedProgramme = P
 newtype VASection = VA [Block]
   deriving (Show, Eq)
 
-data Block = Block Int (NonEmpty (Text, SimpleExpr Char))
+-- | A storage block: its size, optionally the quantity at which it starts, and its variable addresses.
+data Block = Block Int (Maybe Text) (NonEmpty (Text, SimpleExpr Char))
   deriving (Show, Eq)
 
 data SimpleExpr a
@@ -40,8 +41,15 @@ data SimpleExpr a
   deriving (Show, Eq, Functor, Foldable)
 
 data Parameter
-  = InFin Variable Int Int
-  | Characteristic Variable ComparisonOp Int Variable Variable
+  = InFin Variable Bound Bound
+  | Characteristic Variable ComparisonOp Bound Variable Variable
+  deriving (Show, Eq)
+
+-- | A bound of a loop: a constant, a quantity, or i0 + A.j + B.k dependent on higher-order parameters.
+data Bound = BConst Int | BVar Variable | BLinear [Term]
+  deriving (Show, Eq)
+
+data Term = TQuantity Quantity | TTimes Quantity Variable
   deriving (Show, Eq)
 
 paramVar :: Parameter -> Variable
@@ -104,6 +112,13 @@ data SchemaExpr
   | Mod SchemaExpr
   | Sqrt SchemaExpr
   | Cube SchemaExpr
+  | Square SchemaExpr
+  | Sign SchemaExpr
+  | Cot SchemaExpr
+  | Cos SchemaExpr
+  | ChangeExp Int SchemaExpr -- CE_n: change of the exponent by n
+  | ShiftMant Int SchemaExpr -- <-_n: shift of the mantissa by n places
+  | Paren SchemaExpr
   deriving (Show, Eq)
 
 data Quantity = V Variable | C Int
@@ -137,12 +152,13 @@ prettyVASection (VA blocks) =
       : intersperse mempty (zipWith prettyVABlock ['a' ..] blocks)
 
 prettyVABlock :: Char -> Block -> Doc a
-prettyVABlock c (Block ix vars) =
+prettyVABlock c (Block ix start vars) =
   nest 2 . vcat $
     parens (pretty c)
       <+> pretty "Block"
       <+> pretty c
       <+> parens (pretty ix <+> pretty "cells")
+      <+> maybe mempty (\q -> pretty "at" <+> pretty q) start
       : mempty
       : map (\(var, expr) -> angles (pretty var) <+> pretty "=" <+> prettySimpleExpr expr) (NL.toList vars)
 
@@ -162,7 +178,12 @@ prettyParameter (Characteristic var op init a b) = pretty (unVar var) <+> pretty
   prettyComp WordComparison = pretty ",<"
   prettyComp ModuliComparison = pretty "|<|"
 
-bound v sub val = pretty v <> pretty "_" <> pretty sub <+> pretty "=" <+> pretty val
+bound v sub (BConst val) = pretty v <> pretty "_" <> pretty sub <+> pretty "=" <+> pretty val
+bound v sub (BVar val) = pretty v <> pretty "_" <> pretty sub <+> pretty "=" <+> pretty (unVar val)
+bound v sub (BLinear ts) = pretty v <> pretty "_" <> pretty sub <+> pretty "=" <+> concatWith (\a b -> a <+> pretty "+" <+> b) (map term ts)
+ where
+  term (TQuantity q) = prettyQuantity q
+  term (TTimes a x) = prettyQuantity a <> pretty "." <> pretty (unVar x)
 
 prettyConstants :: Pretty b => [SimpleExpr b] -> Doc a
 prettyConstants cs =
@@ -213,8 +234,8 @@ prettySchema (LogicalOperator var op ranges) =
   go (RightImproperInterval low) = parens $ prettyQuantity low <+> pretty "," <+> pretty "∞"
   go (RightImproperSemiInterval low) = pretty "[" <> prettyQuantity low <+> pretty "," <+> pretty "∞" <> pretty ")"
   go (Interval low up) = parens $ prettyQuantity low <+> pretty "," <+> prettyQuantity up
-  go (SemiInterval low up) = pretty "[" <> prettyQuantity low <+> pretty "," <+> prettyQuantity up <> pretty ")"
-  go (SemiSegment low up) = pretty "(" <> prettyQuantity low <+> pretty "," <+> prettyQuantity up <> pretty "]"
+  go (SemiInterval low up) = pretty "(" <> prettyQuantity low <+> pretty "," <+> prettyQuantity up <> pretty "]"
+  go (SemiSegment low up) = pretty "[" <> prettyQuantity low <+> pretty "," <+> prettyQuantity up <> pretty ")"
   go (Segment low up) = brackets $ prettyQuantity low <+> pretty "," <+> prettyQuantity up
 prettySchema (OpLabel op) = pretty "L" <> prettyOpSign op
 prettySchema (Print exp) = prettyExp exp <+> pretty ", => 0"
@@ -274,6 +295,16 @@ prettyExp (Add l r) = prettyExp l <+> pretty "+" <+> prettyExp r
 prettyExp (Minus l r) = prettyExp l <+> pretty "-" <+> prettyExp r
 prettyExp (Primitive var) = prettyQuantity var
 prettyExp (Form var) = pretty "Form" <+> prettyQuantity var
+prettyExp (Paren e) = parens (prettyExp e)
+prettyExp (Mod e) = pretty "mod" <+> prettyExp e
+prettyExp (Sqrt e) = pretty "sqrt" <+> prettyExp e
+prettyExp (Cube e) = prettyExp e <> pretty "^3"
+prettyExp (Square e) = prettyExp e <> pretty "^2"
+prettyExp (Sign e) = pretty "sign" <+> prettyExp e
+prettyExp (Cot e) = pretty "cot" <+> prettyExp e
+prettyExp (Cos e) = pretty "cos" <+> prettyExp e
+prettyExp (ChangeExp n e) = pretty "ce" <+> pretty n <+> prettyExp e
+prettyExp (ShiftMant n e) = pretty "shift" <+> pretty n <+> prettyExp e
 
 prettyOpSign = pretty . toHex . fromOperatorSign
  where

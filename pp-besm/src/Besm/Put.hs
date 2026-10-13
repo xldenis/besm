@@ -26,6 +26,7 @@ import qualified Besm.Syntax.NonStandard as NS
 import Data.Bits (bit, setBit, (.|.))
 import Data.Digits (digits)
 import Data.Text (Text)
+import qualified Data.Text
 import Text.Printf
 
 import Data.Foldable
@@ -106,14 +107,15 @@ programmeSummaryTable olen vlen clen plen klen gammalen alphalen betalen =
   , buildInstruction zero zero zero (bitVector' $ lastVAddr + plen + clen) -- last of C
   , buildInstruction zero zero zero (bitVector' $ lastVAddr + plen + clen) -- first of K - 1
   , buildInstruction zero zero zero (bitVector' $ lastVAddr + plen + clen + klen)
-  , buildInstruction zero zero zero (bitVector' $ 0x2FF - (gammalen + alphalen + betalen) - 1)
-  , buildInstruction zero zero zero (bitVector' $ 0x2FF - (alphalen + betalen) - 1)
+  , buildInstruction zero zero zero (bitVector' gamma0)
+  , buildInstruction zero zero zero (bitVector' $ gamma0 + gammalen)
   , buildInstruction zero zero zero (bitVector' $ 0x2FF - betalen - 1)
   ]
  where
   zero :: KnownNat n => BV n
   zero = BV.zero knownNat
   lastVAddr = 0x0010 + vlen - 1
+  gamma0 = 0x019F
 
 {-
   """
@@ -283,8 +285,9 @@ blockV :: QuantityAddresses -> BlockV -> [BV 39]
 blockV qa (V varAddrs loopParams) = (varAddrs >>= encodeMainHead qa) ++ (loopParams >>= encodeLoopParams qa)
 
 encodeMainHead :: QuantityAddresses -> AddressBlock -> [BV 39]
-encodeMainHead qa (MainHead size heads) =
-  buildInstruction (BV.mkBV knownNat 0x01F) (BV.zero knownNat) (unWord11 size) (BV.zero knownNat)
+encodeMainHead qa (MainHead size start heads) =
+  -- third address: 0 for a block of block M, else the code of its first quantity in block C
+  buildInstruction (BV.mkBV knownNat 0x01F) (BV.zero knownNat) (unWord11 size) (maybe (BV.zero knownNat) (quantityOffsetBits qa) start)
     : (encodeHead qa =<< NonEmpty.toList heads)
 
 encodeHead :: QuantityAddresses -> BlockHead -> [BV 39]
@@ -304,8 +307,10 @@ encodeVariable qa ix (VaInfo _ p1 p2 p3 off dir) =
 
 encodeLoopParams :: QuantityAddresses -> LoopParameter -> [BV 39]
 encodeLoopParams pa (LP{..}) =
-  buildInstruction (BV.zero knownNat) (quantityOffsetBits pa i0) (quantityOffsetBits pa lpA) (quantityOffsetBits pa lpB)
-    : [buildInstruction (BV.zero knownNat) (BV.zero knownNat) (quantityOffsetBits pa j) (quantityOffsetBits pa k)]
+  buildInstruction (BV.zero knownNat) (code i0) (code (coef j)) (code (coef =<< k))
+    : [buildInstruction (BV.zero knownNat) (BV.zero knownNat) (quantityOffsetBits pa (param j)) (code (param <$> k))]
+ where
+  code = maybe (BV.zero knownNat) (quantityOffsetBits pa)
 
 {-
   Block P: Parameters
@@ -335,8 +340,14 @@ encodeLoopParams pa (LP{..}) =
 blockP :: QuantityAddresses -> [ParameterInfo] -> [BV 39]
 blockP qa = map (encodeParameter qa)
 
-encodeParameter qa (InFin{..}) = buildInstruction (BV.zero knownNat) (quantityOffsetBits qa inP) (quantityOffsetBits qa finP) (BV.zero knownNat)
-encodeParameter qa (CharacteristicLoop{..}) = buildInstruction (getCode theta) (quantityOffsetBits qa inP) (quantityOffsetBits qa loopA) (quantityOffsetBits qa loopB)
+encodeParameter qa (InFin{..}) = buildInstruction (BV.zero knownNat) (initialValueBits qa inP) (quantityOffsetBits qa finP) (BV.zero knownNat)
+encodeParameter qa (CharacteristicLoop{..}) = buildInstruction (getCode theta) (initialValueBits qa inP) (quantityOffsetBits qa loopA) (quantityOffsetBits qa loopB)
+
+-- | A zero initial value is coded 0000.
+initialValueBits :: QuantityAddresses -> Quantity -> BV 11
+initialValueBits qa q
+  | unQ q == Data.Text.pack "0" = BV.zero knownNat
+  | otherwise = quantityOffsetBits qa q
 
 {-
   Block C: Constants
@@ -426,8 +437,8 @@ packCells [] = []
 encodeCode :: QuantityAddresses -> [Operator] -> [IntermediateValue]
 encodeCode pa (Arith op : ops) = arithOpcode op : encodeCode pa ops
 encodeCode pa (Parameter p : ops) = Short (fromJust $ unQ p `lookup` pa) : encodeCode pa ops
-encodeCode pa (OperatorSign os : LogicalOperator lo : o : ops) = encodeLogicalOp pa (Just os) lo o ++ encodeCode pa ops
-encodeCode pa (LogicalOperator lo : o : ops) = encodeLogicalOp pa Nothing lo o ++ encodeCode pa ops
+encodeCode pa (OperatorSign os : LogicalOperator lo : ops) = encodeLogicalOp pa (Just os) lo (encodeCode pa ops)
+encodeCode pa (LogicalOperator lo : ops) = encodeLogicalOp pa Nothing lo (encodeCode pa ops)
 encodeCode pa (OperatorSign os : ops) = Full (buildInstruction operatorSign (getOperator os) b0 b0) : encodeCode pa ops
 encodeCode pa (LoopOpen p : ops) = Full (buildInstruction operatorSign (quantityOffsetBits pa p) b0 b0) : encodeCode pa ops
 encodeCode pa (LoopClose : ops) = Full (buildInstruction (mkBV knownNat 0x01F) b13FF b13FF b13FF) : encodeCode pa ops
@@ -435,7 +446,6 @@ encodeCode pa (LoopClose : ops) = Full (buildInstruction (mkBV knownNat 0x01F) b
   b13FF = mkBV knownNat 2047 -- besm: 13FF (aka 2047, aka all 1s)
 encodeCode pa (NS ns a b c : ops) = Full (buildInstruction (putOpCode ns) (bvAddr pa a) (bvAddr pa b) (bvAddr pa c)) : encodeCode pa ops
 encodeCode pa (Empty : ops) = Full b0 : encodeCode pa ops
-encodeCode pa [LogicalOperator lo] = encodeLogicalOp pa Nothing lo Empty
 encodeCode pa [] = []
 
 {-
@@ -528,15 +538,15 @@ normToBit NS.UnNormalized = bit 5
   """
 -}
 
-encodeLogicalOp :: QuantityAddresses -> Maybe OperatorSign -> LogicalOperator -> Operator -> [IntermediateValue]
-encodeLogicalOp pa opSign (Op x defaultOp branches) following =
+encodeLogicalOp :: QuantityAddresses -> Maybe OperatorSign -> LogicalOperator -> [IntermediateValue] -> [IntermediateValue]
+encodeLogicalOp pa opSign (Op x defaultOp branches) rest0 =
   let
-    followingOperator = encodeCode pa [following]
-    thirdAddress = extract instAddr3 (head $ packCells followingOperator)
+    rest = if null rest0 then [Full b0] else rest0
+    thirdAddress = extract instAddr3 (head $ packCells rest)
     padding = ([Full b0 | not (thirdAddress == b0)])
     operatorHead = Full $ buildInstruction operatorSign (maybe b0 getOperator opSign) (quantityOffsetBits pa x) (getOperator defaultOp)
    in
-    operatorHead : map encodeBranch branches ++ padding ++ followingOperator
+    operatorHead : map encodeBranch branches ++ padding ++ rest
  where
   {-
     """

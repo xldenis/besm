@@ -116,9 +116,11 @@ variableAddressBlock = do
   symbol (T.singleton letter)
 
   numCells <- parens (integer <* symbol "cells")
+  -- optional `at q`: the block starts at quantity q
+  start <- optional (symbol "at" *> (T.pack . show <$> integer <|> T.singleton <$> lexeme letterChar))
   scn
 
-  Block numCells . NL.fromList <$> some variableAddress
+  Block numCells start . NL.fromList <$> some variableAddress
 
 variableAddress :: Parser (Text, SimpleExpr Char)
 variableAddress = do
@@ -155,15 +157,26 @@ parameterSection = section "Parameters" (many parameterDecl)
 parameterDecl :: Parser Parameter
 parameterDecl = inFin <|> characteristic
 
+-- | A bound of a loop: a constant, a quantity of section 3, or a sum such as `i0 + A.j + B.k`.
+loopBound :: Parser Bound
+loopBound = toBound <$> term `sepBy1` symbol "+"
+ where
+  term = try (TTimes <$> signedQuantity <* symbol "." <*> variable) <|> TQuantity <$> signedQuantity
+  signedQuantity = C . negate <$> (char '-' *> integer) <|> C <$> integer <|> V <$> variable
+
+  toBound [TQuantity (C c)] = BConst c
+  toBound [TQuantity (V v)] = BVar v
+  toBound ts = BLinear ts
+
 -- | A parameter consisting only of upper and lower bounds.
 inFin :: Parser Parameter
 inFin = try $ do
   var <- simpleVar
   symbol ":"
 
-  init <- lexeme (string (unVar var) <* string "_in") *> symbol "=" *> integer
+  init <- lexeme (string (unVar var) <* string "_in") *> symbol "=" *> loopBound
   symbol ","
-  fin <- lexeme (string (unVar var) <* string "_fin") *> symbol "=" *> integer
+  fin <- lexeme (string (unVar var) <* string "_fin") *> symbol "=" *> loopBound
   scn
 
   return $ InFin var init fin
@@ -175,7 +188,7 @@ characteristic :: Parser Parameter
 characteristic = do
   var <- simpleVar
   symbol ":"
-  init <- lexeme (string (unVar var) <* string "_in") *> symbol "=" *> integer
+  init <- lexeme (string (unVar var) <* string "_in") *> symbol "=" *> loopBound
   symbol ","
 
   a <- variable
@@ -279,11 +292,11 @@ logicalOperator = lexeme $ (*>) (char 'P') $ parens $ do
       ("(", Left "-∞", Right a, ")") -> return $ LeftImproperInterval a
       ("(", Left "-∞", Right a, "]") -> return $ LeftImproperSemiInterval a
       (_, _, Left "∞", "]") -> fail "Can't have a right-inclusive interval with ∞"
-      ("[", Right a, Left "∞", ")") -> return $ RightImproperInterval a
-      ("(", Right a, Left "∞", ")") -> return $ RightImproperSemiInterval a
+      ("(", Right a, Left "∞", ")") -> return $ RightImproperInterval a
+      ("[", Right a, Left "∞", ")") -> return $ RightImproperSemiInterval a
       ("[", Right a, Right b, "]") -> return $ Segment a b
-      ("[", Right a, Right b, ")") -> return $ SemiInterval a b
-      ("(", Right a, Right b, "]") -> return $ SemiSegment a b
+      ("[", Right a, Right b, ")") -> return $ SemiSegment a b
+      ("(", Right a, Right b, "]") -> return $ SemiInterval a b
       ("(", Right a, Right b, ")") -> return $ Interval a b
 
 operatorNumber :: Parser OperatorSign
@@ -438,7 +451,11 @@ nonStandard =
 schemaExpr :: Parser SchemaExpr
 schemaExpr = makeExprParser baseTerm schemaOpTable
  where
-  baseTerm = Primitive . C <$> integer <|> (symbol "Form" *> (Form <$> quantity)) <|> Primitive . V <$> variable
+  baseTerm =
+    Paren <$> parens schemaExpr
+      <|> Primitive . C <$> integer
+      <|> (symbol "Form" *> (Form <$> quantity))
+      <|> Primitive . V <$> variable
 
 schemaOpTable :: [[Operator Parser SchemaExpr]]
 schemaOpTable =
@@ -447,7 +464,13 @@ schemaOpTable =
     ]
   ,
     [ prefix (symbol "sqrt") Sqrt
+    , prefix (try $ symbol "sign") Sign
+    , prefix (try $ symbol "cot") Cot
+    , prefix (try $ symbol "cos") Cos
+    , Prefix (ChangeExp <$> (try (symbol "ce" *> lookAhead (satisfy (`elem` ['0' .. '9']))) *> integer))
+    , Prefix (ShiftMant <$> (try (symbol "shift" *> lookAhead (satisfy (`elem` ['0' .. '9']))) *> integer))
     , suffix (symbol "^3") Cube
+    , suffix (symbol "^2") Square
     ]
   ,
     [ binary (symbol "*") Times

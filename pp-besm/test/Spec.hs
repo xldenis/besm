@@ -45,8 +45,8 @@ parse_and_pretty propGen parser pretty =
 genParameter :: MonadGen m => m Parameter
 genParameter =
   Gen.choice
-    [ InFin <$> genVariable <*> Gen.int range <*> Gen.int range
-    , Characteristic <$> genVariable <*> genComp <*> Gen.int range <*> genVariable <*> genVariable
+    [ InFin <$> genVariable <*> (BConst <$> Gen.int range) <*> (BConst <$> Gen.int range)
+    , Characteristic <$> genVariable <*> genComp <*> (BConst <$> Gen.int range) <*> genVariable <*> genVariable
     ]
  where
   genComp = Gen.choice [pure Comparison, pure WordComparison, pure ModuliComparison]
