@@ -91,7 +91,7 @@ arithCoder = do
   global "&completedOperator" (Addr Third completedOperator)
   local "&partial-programme" (Addr First partialProgramme)
   local "max K" (Addr Third partialProgramme)
-  local "CLCC" (Raw 0)
+  local "CLCC" (Val 0x1A) -- op code of CLCC
   local "initializer" (Raw $ 2 ^ 34 - 1)
 
   local "template-table" $
