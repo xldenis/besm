@@ -68,7 +68,6 @@ pp1_1 = do
   local "Y" Cell
   local "Y'" Cell
   local "0202" (Raw 0x202)
-  local "firstAndSndAddr" (Raw 0)
   -- contains all 1 in the opcode and first two address slots
   local "opAndFirstAndSndAddr" (Raw 0x7FFFFFF800)
   global "scratch-cell-1" Cell
@@ -458,7 +457,6 @@ pp1_1 = do
   let temp3 = Unknown "scratch-cell-3"
 
   operator 35 $ do
-    let firstAndSndAddr = Unknown "firstAndSndAddr"
     bitAnd cellK1 firstAndSndAddr temp1
     bitAnd cellK2 firstAndSndAddr temp2
     bitAnd cellK3 firstAndSndAddr temp3
