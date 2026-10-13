@@ -641,9 +641,7 @@ pp3_1 = do
 
   -}
   operator 45 $ do
-    -- do we need to do anything here?
-    -- maybe the delta logic used in op 40 i actually incorrect?
-    tN' cellB cellA
+    sub' cellA cellB cellA
     jccChain (op 46)
   {-
 
