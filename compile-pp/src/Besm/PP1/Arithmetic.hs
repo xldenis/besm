@@ -356,8 +356,12 @@ arithCoder = do
       return ()
 
     operator 22 $ do
-      shift cellB (left 11) cellB
-      clcc (op 2) -- woo subroutines!
+      clcc (op 2)
+      shift cellF (left 11) cellF
+      chain (op 23)
+
+    operator 23 $ do
+      ai cellB cellF cellB
       chain (op 24)
 
     return ()

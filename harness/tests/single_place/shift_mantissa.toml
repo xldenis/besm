@@ -1,0 +1,25 @@
+# shift 1 x.
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+3, x, y
+
+4. Logical Scheme
+
+3 => x; shift 1 x => y; stop
+'''
+
+[expect.k]
+contains = ["^Shft \\d+ 1 "]
+
+[expect.values]
+y = 0.5
