@@ -1527,7 +1527,7 @@ arithCoder = do
   operator 119 $ do
     tN' fixedCounter counterK
 
-    chain (RTC (op 122))
+    chain (RTC (op 122) `offAddr` (-1))
 
   {-
   Op. 120 determines the case of commutative operations of multiplication and
