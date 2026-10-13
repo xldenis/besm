@@ -1141,7 +1141,7 @@ pp3_3 = do
   Op. 7 sets it in the first address of cell B.
   -}
   operator 7 $ do
-    shift cellC (left 22) cellC
+    shift' cellC (left 22) cellC
     ai cellB cellC cellB
     chain (op 8)
 
