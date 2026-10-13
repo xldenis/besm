@@ -1035,6 +1035,9 @@ pp3_2 = do
 
 pp3_3 = do
   extern "programme header table"
+  extern "final-header" -- ɣ_0* at +2, O_0* at +3
+  let gamma0final = var "final-header" `offAddr` 2
+      o0final = var "final-header" `offAddr` 3
   -- extern "programme"
 
 
@@ -1043,7 +1046,6 @@ pp3_3 = do
   deltaGamma <- global "deltaGamma" Cell  
 
   gammaFinal <- local "gammaFinal" (Raw 0x01FF) -- probs should be 0x200
-  let gamma0 = header `offAddr` 7
   let vf = header `offAddr` 1 -- 0008
   let cf = header `offAddr` 3 -- 000a
   let k0 = header `offAddr` 4
@@ -1240,25 +1242,23 @@ pp3_3 = do
   -}
   operator 19 $ do
     tN' k0 counterK
-    shift' gamma0 (left 22) cellA --- 000D
-    ai fromProg cellA (op 20)
-    -- ai toProg gamma0 (op 17)
-
-    -- todo: init some empty cells (op 20) and wherever the return op is
+    shift' k0 (left 22) cellA
+    ai fromProg cellA (op 20) -- selection `TN K_0+1 -> A`
     chain (op 20)
 
   {-
   Op. 20 selects the next instruction from the block K.
   -}
   operator 20 $ do
-    empty 
+    empty
     chain (op 21)
 
   {-
   Op. 21 transfers control to op., 22 if an instruction AI has been selected.
   -}
   operator 21 $ do
-    compWord cellA (var "0x12") (op 24) (op 22)
+    tExp' cellA rawExp -- operation code
+    compWord rawExp (var "0x12") (op 24) (op 22)
 
   {-
   Op. 22 transfers control to op. 23 if in the first address of the selected instructions AI is an addresss included in the limits between ɣ_1* and ɣ_f*. This signifies that an instruction dispatching the inital value of variable instruction has been selected, having the form
@@ -1267,17 +1267,16 @@ pp3_3 = do
     └────┴─────┴─────┴──────┘
   where x is the true address of the initial value of the variable instruction, stored in the block ɣ, y is the true address of the variable instruction.
   -}
+  -- ɣ_1* = ɣ_0* + 1 and ɣ_f* = O_0*
   operator 22 $ mdo
-    bitAnd cellA firstAddr cellC 
-    shift cellC (right 22) cellC
-    comp cellC gamma0 (op 24) next
-    next <- comp gammaFinal cellC (op 24) (op 23)
+    bitAnd cellA firstAddr cellX
+    shift cellX (right 22) cellX
+    comp gamma0final cellX next (op 24) -- x <= ɣ_0*: not in block ɣ
+    next <- comp o0final cellX (op 24) (op 23) -- x > ɣ_f*: not in block ɣ
     pure ()
 
   {-
-  -- this is all very suspicious seems to be op 36 in the source but does very different things
   Op. 23 forms and carries out the instruction
-    -- todo: probably a typo should be tn
     ┌────┬──────┬─────┬──────┐
     │ ,P │ y-ΔK │     │ x-Δɣ │
     └────┴──────┴─────┴──────┘
@@ -1285,12 +1284,12 @@ pp3_3 = do
   which transfers the initial value of the variable instruction located in the block K to storage in block ɣ.
   -}
   operator 23 $ mdo
-    sub' cellC deltaK cellC
-    ai (var ",P template") cellC transInit
-    bitAnd cellA thirdAddr cellC 
-    sub' cellC deltaGamma cellC 
+    bitAnd cellA thirdAddr cellC -- y
+    sub' cellC deltaK cellC -- y - ΔK
     shift cellC (left 22) cellC
-    ai transInit cellC transInit 
+    sub' cellX deltaGamma cellX -- x - Δɣ
+    ai (var ",P template") cellC transInit
+    ai transInit cellX transInit
     transInit <- empty
     chain (op 24)
 
@@ -1299,7 +1298,7 @@ pp3_3 = do
   -}
   operator 24 $ do
     ai counterK one counterK
-    -- todo: increment empty cells
+    ai (op 20) oneFirstAddr (op 20)
 
     chain (op 25)
 
