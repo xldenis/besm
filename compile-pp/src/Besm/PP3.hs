@@ -439,9 +439,12 @@ pp3_1 = do
 
   Loop markers and operator signs have opcode 0 (stripped by PP1).
   -}
-  operator 28 $ do
-    tExp' currentInstr cellC  -- extract opcode
-    compWord zero cellC (op 30) (op 29)  -- if opcode == 0, it's a marker
+  operator 28 $ mdo
+    -- marker test
+    tExp currentInstr cellC
+    comp zero cellC (op 29) next
+    next <- compMod currentInstr one (op 29) (op 30)
+    pure ()
   {-
 
   Op. 29 sends the instruction back to the programme and adds unity to the special counter of true instruction addresses.
