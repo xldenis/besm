@@ -307,7 +307,10 @@ arithCoder = do
 
   -}
 
+  -- Forms MUL r x using r in the 2nd addr of C and x in third addr
   operator 16 $ do
+    shift cellD (left 22) cellD
+    ai cellD cellC cellD
     ce' cellD (Absolute 3) formedCell
     chain (op 17)
   -- insert previous cell reference and quantity as args
