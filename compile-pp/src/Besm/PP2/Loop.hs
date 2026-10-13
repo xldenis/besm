@@ -56,11 +56,11 @@ pp2_1 = do
   normTemplate <- local ",I _ _ 0001" (Template (I zero zero (Absolute 0x001) UnNormalized))
   incrTemplate <- local "+ _ 1081 _" (Template (Add zero unity zero Normalized))
 
-  local "+ _ 0001 _" $ Template (Add zero (addr 1) zero UnNormalized)
-  local "+ 0001 0002" $ Template (Add (addr 1) (addr 2) zero UnNormalized)
-  local "x _ _ 0002" $ Template (Mult zero zero (addr 2) UnNormalized)
-  local "+ 0001 _ _" $ Template (Add (addr 1) zero zero UnNormalized)
-  local "x _ _ 0001" $ Template (Mult zero zero (addr 1) UnNormalized)
+  local "+ _ 0001 _" $ Template (Add zero (addr 1) zero Normalized)
+  local "+ 0001 0002" $ Template (Add (addr 1) (addr 2) zero Normalized)
+  local "x _ _ 0002" $ Template (Mult zero zero (addr 2) Normalized)
+  local "+ 0001 _ _" $ Template (Add (addr 1) zero zero Normalized)
+  local "x _ _ 0001" $ Template (Mult zero zero (addr 1) Normalized)
   local ",TN _ firstHalf" $ Template (TN zero (wm `offAddr` 0) UnNormalized)
 
   cellT <- local "t" Cell
