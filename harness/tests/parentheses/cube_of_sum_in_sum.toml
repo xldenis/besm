@@ -1,0 +1,22 @@
+# 1 + 2 * (a - b)^3.
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+1, 2, 5, 3, a, b, x
+
+4. Logical Scheme
+
+5 => a; 3 => b; 1 + 2 * (a - b)^3 => x; stop
+'''
+
+[expect.values]
+x = 17

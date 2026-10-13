@@ -1,0 +1,23 @@
+# A parenthesised sum shared by two formulas.
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+1, 3, 4, a, b, c, d, x, y
+
+4. Logical Scheme
+
+1 => a; 4 => b; 4 => c; 3 => d; (a + b) * c => x; (a + b) * d => y; stop
+'''
+
+[expect.values]
+x = 20
+y = 15

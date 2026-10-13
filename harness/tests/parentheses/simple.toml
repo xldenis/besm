@@ -1,0 +1,22 @@
+# (2 + 3) * 2.
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+2, 3, x
+
+4. Logical Scheme
+
+(2 + 3) * 2 => x; stop
+'''
+
+[expect.values]
+x = 10

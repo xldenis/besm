@@ -787,12 +787,13 @@ arithCoder = do
 
   {-
 
-  Op. 59 subtracts 1 from coutner B_1, "erasing" by this the open-parenthses.
+  Op. 59 subtracts 1 from counter B_1, "erasing" by this the open-parenthses.
 
   -}
 
   operator 59 $ do
-    sub counterB1 oneFirstAddr counterB1
+    -- adding all ones to the first address subtracts 1 from it
+    ai counterB1 firstAddr counterB1
     chain (op 60)
 
   {-
