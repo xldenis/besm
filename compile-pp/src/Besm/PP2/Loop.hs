@@ -176,7 +176,7 @@ pp2_1 = do
   operator 4 $ mdo
     bitAnd parameterInfo firstAddr iin
     shift iin (right 22) iinShifted
-    sub' counterK one parenCode
+    tN' counterK parenCode
 
     chain (op 5)
   {-
