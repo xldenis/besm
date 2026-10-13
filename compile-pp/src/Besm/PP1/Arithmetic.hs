@@ -852,8 +852,11 @@ arithCoder = do
 
   -}
   operator 63 $ do
+    -- stash a copy of D before op 69 sends it to the partial programme
+    tN' cellD completedInstr
     tN' cellE cellD
     clcc (op 69)
+    tN' completedInstr cellD
     chain (op 64)
 
   {-
