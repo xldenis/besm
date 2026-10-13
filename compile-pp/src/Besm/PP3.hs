@@ -208,7 +208,7 @@ pp3_1 = do
   -}
   operator 5 $ do
     bitAnd currentInstr firstAddr cellA
-    shift cellA (right 22) cellA -- original code uses a shiftall? but that seems unnecessary / wrong?
+    shift' cellA (right 22) cellA
     chain (op 6)
   {-
 
@@ -226,7 +226,7 @@ pp3_1 = do
 
   -}
   operator 7 $ do
-    shift cellA (left 22) cellA
+    shift' cellA (left 22) cellA
     bitAnd currentInstr (var "all-but-first") currentInstr
     ai currentInstr cellA currentInstr
     bitAnd currentInstr secondAddr cellA
@@ -324,7 +324,7 @@ pp3_1 = do
   -}
   operator 17 $ do
     bitAnd currentInstr firstAddr cellA
-    shift cellA (right 22) cellA
+    shift' cellA (right 22) cellA
     chain (op 18) 
   {-
 
@@ -340,7 +340,7 @@ pp3_1 = do
 
   -}
   operator 19 $ do
-    shift cellA (left 22) cellA
+    shift' cellA (left 22) cellA
     bitAnd currentInstr (var "all-but-first") currentInstr
     ai currentInstr cellA currentInstr
     bitAnd currentInstr secondAddr cellA
