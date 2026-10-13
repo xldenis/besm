@@ -283,7 +283,7 @@ mp2 = do
 
   local "neg-bit" (Raw $ 1 `B.shift` 32)
 
-  local "end-loop" (Template (LogMult va (var "va-selectors" `offAddr` 2) cellL))
+  local "end-loop" (Template (LogMult va (var "va-selectors" `offAddr` 3) cellL)) -- points one past the masks
 
   operator 11 $ mdo
     shift nextAddr (left 22) nextAddr
@@ -387,9 +387,7 @@ mp2 = do
   number of parameter codes in the information on the variable address).
   -}
   operator 21 $ do
-    -- If (op 12) < end-loop, continue inner loop; else exit to op 22
-    -- Use compWord since we're comparing instruction templates (bit patterns), not floating-point numbers
-    compWord (op 12) (var "end-loop") (op 12) (op 22)
+    compMod (op 12) (var "end-loop") (op 12) (op 22)
 
   {-
   Op. 22 prepares testing of the following address of the instruction.
