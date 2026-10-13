@@ -260,7 +260,7 @@ lowerVariableAddresses (S.VA blocks) params =
       let
         [p1, p2, p3] = take 3 $ (map (Just . QA . T.singleton) vars) ++ repeat Nothing
         (dir, diff) =
-          if off < 255
+          if off >= 0 && off < 255
             then (FromStart, fromIntegral off)
             else
               -- counted from the last cell
