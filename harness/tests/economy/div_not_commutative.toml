@@ -1,0 +1,24 @@
+# a : b and b : a are not merged.
+
+xfail = "needs VM division: Div is not implemented"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+2, 8, a, b, x, y
+
+4. Logical Scheme
+
+8 => a; 2 => b; L0101 a : b => x; b : a => y; stop
+'''
+
+[expect.k]
+count = { "^Div " = 2 }

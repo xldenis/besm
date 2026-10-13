@@ -1,0 +1,22 @@
+# Three open-parentheses in a row.
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+1, 2, 3, a, b, c, d, e, x
+
+4. Logical Scheme
+
+1 => a; 2 => b; 2 => c; 1 => d; 3 => e; (((a + b) * c + d) * e) + a => x; stop
+'''
+
+[expect.values]
+x = 22

@@ -1,0 +1,30 @@
+# cot x.
+
+xfail = "VM: DS sub-routine 10E0 (tan) missing (CLCC into an empty DS cell); K is checked by [expect.k]"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+1, x, y
+
+4. Logical Scheme
+
+1 => x; cot x => y; stop
+'''
+
+[expect]
+tolerance = 1e-06
+
+[expect.k]
+count = { "^Sub 1281 " = 1, "^CLCC 1248$" = 1, "^TN 2 " = 1 }
+
+[expect.values]
+y = 0.6420926159343306

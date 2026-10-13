@@ -21,3 +21,6 @@ program = '''
 [expect.values]
 x = 7
 y = 5
+
+[expect.k]
+count = { "^Mult " = 1 }

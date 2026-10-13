@@ -1,0 +1,22 @@
+# Product of two parenthesised sums inside a sum.
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+1, 2, 3, a, b, x
+
+4. Logical Scheme
+
+2 => a; 3 => b; 1 + (a + b) * (b + 1) + a => x; stop
+'''
+
+[expect.values]
+x = 23

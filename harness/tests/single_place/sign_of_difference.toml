@@ -1,0 +1,24 @@
+# sign (a - b) * 3.
+
+xfail = "y: expected -3, got -0 (passes once III-PP-3 is in)"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+1, 3, 4, a, b, y
+
+4. Logical Scheme
+
+1 => a; 4 => b; sign (a - b) * 3 => y; stop
+'''
+
+[expect.values]
+y = -3

@@ -66,6 +66,7 @@ arithCoder = do
   cellD <- global "D" Cell
   cellE <- local "E" Cell
   cellF <- local "F" Cell
+  cellX <- local "x" Cell -- draft 0359
 
   -- Counters
   counterK <- global "K" (Addr Third completedOperator)
@@ -78,7 +79,7 @@ arithCoder = do
 
   let four' = Unknown "4"
 
-  let x1c = Unknown "0x1C"
+  let xc = Unknown "0xc"
 
   let fromAddr = unsafeFromBesmAddress
   let builder = Unknown "scratch-cell-1"
@@ -90,8 +91,8 @@ arithCoder = do
   global "&completedOperator" (Addr Third completedOperator)
   local "&partial-programme" (Addr First partialProgramme)
   local "max K" (Addr Third partialProgramme)
-  local "comparison value" (Raw 0)
-  local "CLCC" (Raw 0)
+  local "&last-of-partial-programme" (Addr First (partialProgramme `offAddr` 31))
+  local "CLCC" (Val 0x1A) -- op code of CLCC
   local "initializer" (Raw $ 2 ^ 34 - 1)
 
   local "template-table" $
@@ -126,6 +127,7 @@ arithCoder = do
   local "transfer template" (Template (TN (Unknown "transfer cell") zero UnNormalized))
   local "pp-template" (Template (TN cellD (Absolute 1) UnNormalized))
   local ",TN _ cellE" (Template (TN (Absolute $ 2 ^ 12 - 1) cellE UnNormalized)) -- used in first subroutine for selection (op 71)
+  local ",TN _ scratch-cell-3" (Template (TN zero (Unknown "scratch-cell-3") UnNormalized)) -- used by op 114 to fetch the selected instruction
   local ",TN _ cellD" (Template (TN (Absolute 1) cellD UnNormalized)) -- used in the second subroutine for selection (op 72)
   local ",CE _ -2 _" (Template (Ce (Unknown "transfer cell") (Absolute $ 2 ^ 9 - 2) (Unknown "transfer cell") UnNormalized))
 
@@ -133,17 +135,16 @@ arithCoder = do
   local "0xd" (Raw 0x0d)
   local "0xf0" (Raw 0xf0)
   local "0xb" (Raw 0x0b)
-  local "0x1C" (Raw 0x1C)
+  local "0xc" (Raw 0x0c) -- code of the cube symbol (op 15)
   local "0xfd" (Raw 0xfd)
   local "0xff" (Raw 0xff)
-  local "0x800000" (Raw 0)
+  local "0x800000" (Raw 0x800000)
 
   local "5" (Raw 5)
   local "6" (Raw 6)
   local "7" (Raw 7)
   local "9" (Raw 9)
   local "15" (Raw 15)
-  local "32" (Raw 32)
   local "2" (Raw 2)
   local "3" (Raw 3)
   local "8" (Raw 8)
@@ -287,18 +288,19 @@ arithCoder = do
 
   -}
   let multTemplate = Unknown "mult template"
+  let formedCell = Unknown "transfer cell"
 
   operator 13 $ do
     shift cellC (left 11) cellC
     shift cellC (left 11) cellD
     ai cellC cellD cellD
-    ce' cellD (Absolute 3) cellC
+    ce' cellD (Absolute 3) formedCell
 
     chain (op 14)
   -- insert the quantity from c into both args
-  operator 14 $ clcc (op 106)
+  operator 14 $ callRtc (op 106) (op 122) >> chain (op 15)
 
-  operator 15 $ comp cellB x1c (op 16) (op 18)
+  operator 15 $ comp cellB xc (op 18) (op 16)
 
   {-
     Op. 16 additionally forms the instruction for obtaining the cube, which
@@ -306,11 +308,14 @@ arithCoder = do
 
   -}
 
+  -- Forms MUL r x using r in the 2nd addr of C and x in third addr
   operator 16 $ do
-    ce' cellD (Absolute 3) cellC
+    shift cellD (left 22) cellD
+    ai cellD cellC cellD
+    ce' cellD (Absolute 3) formedCell
     chain (op 17)
   -- insert previous cell reference and quantity as args
-  operator 17 $ clcc (op 106) >> chain (op 18)
+  operator 17 $ callRtc (op 106) (op 122) >> chain (op 18)
   {-
     Op. 18 transfers the additional code to the working cell with the result
     of the programmed operation to cell c.
@@ -329,7 +334,7 @@ arithCoder = do
   let xf0 = Unknown "0xf0"
 
   operator 19 $ callRtc (op 73) (op 79) >> chain (op 20)
-  operator 20 $ comp xf0 cellB (op 21) (op 25)
+  operator 20 $ comp cellB xf0 (op 25) (op 21)
 
   {-
 
@@ -347,12 +352,17 @@ arithCoder = do
 
     operator 21 $ mdo
       _ <- comp cellB xfd (op 24) alt
-      alt <- compWord cellB xff (op 24) op22
+      -- CE_n (FD) and <-_n (FE) take a parameter, sign (FF) doesn't
+      alt <- compWord cellB xff (op 22) (op 24)
       return ()
 
-    op22 <- operator 22 $ do
-      shift cellB (left 11) cellB
-      clcc (op 2) -- woo subroutines!
+    operator 22 $ do
+      clcc (op 2)
+      shift cellF (left 11) cellF
+      chain (op 23)
+
+    operator 23 $ do
+      ai cellB cellF cellB
       chain (op 24)
 
     return ()
@@ -507,8 +517,8 @@ arithCoder = do
   -}
 
   operator 36 $ mdo
-    comp (Unknown "scratch-cell-1") one (op 37) arith
-    arith <- comp four' (Unknown "scratch-cell-1") (op 37) (op 38)
+    comp cellX one (op 37) arith
+    arith <- comp four' cellX (op 37) (op 38)
     return ()
 
   {-
@@ -730,13 +740,14 @@ arithCoder = do
   Operaotrs 55-68 function if in cell B there is locatred the code of a single
   or multiple close-parentheses.
 
-  Op. 55 sends to counter B_2 the ocntents of coutner B_1 preparing "shifting
+  Op. 55 sends to counter B_2 the contents of counter B_1 preparing "shifting
   backwards" over the partial programme.
 
   -}
 
   operator 55 $ do
-    tN' counterB2 counterB1
+    --  B_2 := B_1 + 1 add +1 so it starts with the last cell of the partial programme
+    ai counterB1 oneFirstAddr counterB2
 
     chain (op 56)
 
@@ -755,14 +766,12 @@ arithCoder = do
   to op. 56 as logn as the code of a single or multiple open-parentheses does
   not appear in cell E.
   -}
-
-  operator 57 $ do
+  operator 57 $ mdo
     let two = Unknown "2"
 
-    tN' cellE cellF
-    shift cellF (right 22) cellF
-
-    comp two cellF (op 56) (op 58)
+    comp cellX one (op 56) upper
+    upper <- comp two cellX (op 56) (op 58)
+    return ()
 
   {-
 
@@ -778,12 +787,13 @@ arithCoder = do
 
   {-
 
-  Op. 59 subtracts 1 from coutner B_1, "erasing" by this the open-parenthses.
+  Op. 59 subtracts 1 from counter B_1, "erasing" by this the open-parenthses.
 
   -}
 
   operator 59 $ do
-    sub counterB1 oneFirstAddr counterB1
+    -- adding all ones to the first address subtracts 1 from it
+    ai counterB1 firstAddr counterB1
     chain (op 60)
 
   {-
@@ -796,7 +806,7 @@ arithCoder = do
 
   -}
   operator 60 $ do
-    compWord two cellE (op 64) (op 61)
+    compWord cellX two (op 64) (op 61)
 
   {-
   Op. 61 reduces m by 1.
@@ -818,9 +828,8 @@ arithCoder = do
     0000 00 | 000 0000 0010 000 0000 0000 000 0000 0000  = 0x800000
   -}
 
-  let aiConstant = Absolute (unsafeFromBesmAddress "110F") -- address of cell holding 0x1FFFFF800
   operator 61 $ do
-    ai cellE aiConstant cellE
+    sub' cellE oneSndAddr cellE
     chain (op 62)
 
   {-
@@ -836,8 +845,7 @@ arithCoder = do
 
   operator 62 $ do
     let compVal = Unknown "0x800000"
-
-    compWord cellE compVal (op 64) (op 63)
+    compWord cellE compVal (op 63) (op 64)
 
   {-
   Op. 63 sends to the partial programme the code of the multiple
@@ -845,8 +853,11 @@ arithCoder = do
 
   -}
   operator 63 $ do
+    -- stash a copy of D before op 69 sends it to the partial programme
+    tN' cellD completedInstr
     tN' cellE cellD
     clcc (op 69)
+    tN' completedInstr cellD
     chain (op 64)
 
   {-
@@ -856,15 +867,14 @@ arithCoder = do
   -}
 
   operator 64 $ do
-    compWord cellE six (op 67) (op 65)
+    compWord cellB six (op 67) (op 65)
   {-
 
   Op. 65 reduces n by 1.
 
   -}
-
   operator 65 $ do
-    ai cellE aiConstant cellE
+    sub' cellF oneSndAddr cellF
     chain (op 66)
 
   {-
@@ -877,9 +887,7 @@ arithCoder = do
   -}
 
   operator 66 $ do
-    -- currently believe this value is unneeded
-    let compVal = Unknown "comparison value" --  0x1800000
-    compWord cellE compVal (op 68) (op 67)
+    compWord cellF zero (op 68) (op 67)
 
   {-
 
@@ -905,6 +913,7 @@ arithCoder = do
   operator 68 $ do
     tN' cellD cellC
     callRtc (op 73) (op 79)
+    chain (op 34)
 
   {-
 
@@ -930,9 +939,10 @@ arithCoder = do
   -}
 
   operator 70 $ mdo
-    let thirtyTwo = Unknown "32"
+    let lastPP = Unknown "&last-of-partial-programme"
 
-    comp counterB1 thirtyTwo stop jcc'
+    -- check if we've reached the end of the partial programme buffer
+    comp lastPP counterB1 stop jcc'
 
     stop <- block checkStop
 
@@ -950,7 +960,7 @@ arithCoder = do
     let minusOne = firstAddr
     ai template counterB2 trans
     trans <- empty
-    shift cellE (right 22) (Unknown "scratch-cell-1")
+    shift cellE (right 22) cellX
     ai counterB2 minusOne counterB2
     jcc
 
@@ -1444,25 +1454,31 @@ arithCoder = do
     instruction (YES -- op. 122 functions, NO -- op. 115).
 
     HMMMMMMMMMM????????????
+
+    ====
+
+    Fetches the selected insutrction into `testedCell and then compares it's third address
+    with the first two addresses of `builder`
     -}
 
     operator 114 $ mdo
       let lastTested = Unknown "scratch-cell-2"
-      let scratch = Unknown "scratch-cell-1"
       let testedCell = Unknown "scratch-cell-3"
+      let fetchT = Unknown ",TN _ scratch-cell-3"
 
-      shift (op 115) (right 22) testedCell
+      bitAnd (op 115) firstAddr testedCell
+      ai fetchT testedCell fetch
+      fetch <- empty
+      bitAnd testedCell thirdAddr lastTested
 
-      bitAnd builder thirdAddr lastTested
-      bitAnd testedCell secondAddr scratch
-
-      shift scratch (right 11) scratch
-
-      compWord scratch lastTested secondTest (op 122)
+      bitAnd builder firstAddr testedCell
+      shift testedCell (right 22) testedCell
+      compWord testedCell lastTested secondTest (op 122)
 
       secondTest <- block $ do
-        b <- shift testedCell (right 22) scratch
-        compWord scratch lastTested (op 115) (op 122)
+        b <- bitAnd builder secondAddr testedCell
+        shift testedCell (right 11) testedCell
+        compWord testedCell lastTested (op 115) (op 122)
         return b
 
       return ()
@@ -1518,16 +1534,18 @@ arithCoder = do
   operator 119 $ do
     tN' fixedCounter counterK
 
-    chain (RTC (op 122))
+    chain (RTC (op 122) `offAddr` (-1))
 
   {-
   Op. 120 determines the case of commutative operations of multiplication and
   addition, in which case control is transferred to op. 121
   -}
 
-  operator 120 $ do
+  operator 120 $ mdo
     jcc
-    comp two opCode (op 121) (op 122)
+    comp opCode two (op 121) mult
+    mult <- compWord three opCode (op 122) (op 121)
+    return ()
 
   {-
   Op. 121 interchange the first and second addresses of the tested instruction
@@ -1536,7 +1554,7 @@ arithCoder = do
   -}
 
   operator 121 $ do
-    let temp1 = Unknown "scratch-cell-1"
+    let temp1 = Unknown "scratch-cell-3"
     let temp2 = Unknown "scratch-cell-2"
 
     bitAnd builder firstAddr temp1
@@ -1546,7 +1564,8 @@ arithCoder = do
 
     ai temp2 temp1 temp2
 
-    tSign temp2 builder builder
+    -- unnormalized exponent addition puts the operation code back
+    addE' temp2 builder builder
 
     clcc (op 111)
   {-

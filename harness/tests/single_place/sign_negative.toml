@@ -1,0 +1,27 @@
+# sign x for negative x.
+
+xfail = "K: no word matches /TSgn 1153 / (passes once III-PP-3 is in)"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+0, 5, x, y
+
+4. Logical Scheme
+
+0 - 5 => x; sign x => y; stop
+'''
+
+[expect.k]
+contains = ["TSgn 1153 "]
+
+[expect.values]
+y = -1

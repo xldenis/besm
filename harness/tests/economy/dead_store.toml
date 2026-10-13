@@ -20,3 +20,7 @@ program = '''
 
 [expect.values]
 x = 2
+
+[expect.k]
+instructions = 3
+count = { "^TN " = 2 }

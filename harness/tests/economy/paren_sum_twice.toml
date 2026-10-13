@@ -1,0 +1,25 @@
+# (a + b) * (a + b): one addition.
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+2, 3, a, b, x
+
+4. Logical Scheme
+
+2 => a; 3 => b; (a + b) * (a + b) => x; stop
+'''
+
+[expect.k]
+count = { "^Add " = 1, "^Mult " = 1 }
+
+[expect.values]
+x = 25

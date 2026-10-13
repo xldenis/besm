@@ -1,0 +1,22 @@
+# (a + b) * (a - b).
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+3, 5, a, b, x
+
+4. Logical Scheme
+
+5 => a; 3 => b; (a + b) * (a - b) => x; stop
+'''
+
+[expect.values]
+x = 16

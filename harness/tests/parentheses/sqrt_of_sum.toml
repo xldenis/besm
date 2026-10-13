@@ -1,0 +1,27 @@
+# sqrt (a + b).
+
+xfail = "VM: DS sub-routine 1140 (square root) missing (CLCC into an empty DS cell); K (sum, then the DS call) is checked by [expect.k]"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+4, 5, a, b, x
+
+4. Logical Scheme
+
+4 => a; 5 => b; sqrt (a + b) => x; stop
+'''
+
+[expect.k]
+count = { "^Add " = 1, "^CLCC 1344$" = 1 }
+
+[expect.values]
+x = 3
