@@ -599,8 +599,8 @@ pp3_1 = do
   -}
   operator 41 $ do
     empty
-    sub' counterK' one counterK'
-    tExp' fetchK cellC
+    ai counterK' one counterK'
+    tExp fetchK cellC
     chain (op 42)
   {-
 
