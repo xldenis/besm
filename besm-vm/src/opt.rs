@@ -15,9 +15,8 @@ fn parse_memory_range(s: &str) -> Result<MemoryRange, String> {
         let start = start_str
             .parse::<u16>()
             .map_err(|_| format!("Invalid start address: '{}'", start_str))?;
-        let end = end_str
-            .parse::<u16>()
-            .map_err(|_| format!("Invalid end address: '{}'", end_str))?;
+        let end =
+            end_str.parse::<u16>().map_err(|_| format!("Invalid end address: '{}'", end_str))?;
         if start > end {
             return Err(format!("Start address {} is greater than end address {}", start, end));
         }
@@ -84,6 +83,12 @@ pub struct Opts {
 
     #[arg(long = "no-trace", help = "Suppress trace output, only show memory dump")]
     pub no_trace: bool,
+
+    #[arg(
+        long = "trace-instructions",
+        help = "Print each executed instruction and any written cells"
+    )]
+    pub trace_instructions: bool,
 
     #[arg(long = "max-steps", help = "Abort the trace after executing this many instructions")]
     pub max_steps: Option<u64>,

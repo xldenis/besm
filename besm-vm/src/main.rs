@@ -84,6 +84,7 @@ fn trace_execution(
     op_breakpoint: Option<OpBreakpoint>,
     no_trace: bool,
     max_steps: Option<u64>,
+    trace_instructions: bool,
 ) {
     let mut back_jumps = HashMap::new();
 
@@ -101,6 +102,7 @@ fn trace_execution(
         }
         steps += 1;
         let instr_word = vm.memory.get(vm.next_instr()).unwrap();
+        let pc_before = vm.next_instr();
         let current_operator = extract_op_metadata(instr_word);
 
         if previous_operator != current_operator {
@@ -133,6 +135,12 @@ fn trace_execution(
 
         match vm.step() {
             Ok(step_result) => {
+                if trace_instructions {
+                    match step_result.write {
+                        Some(w) => println!("I {:4} {:010x} {:?} W {} {:010x}", pc_before, instr_word, step_result.instruction, w.address, w.new_value),
+                        None => println!("I {:4} {:010x} {:?}", pc_before, instr_word, step_result.instruction),
+                    }
+                }
                 if let Some(ref output) = step_result.printer_output {
                     println!("PN {}", output);
                 }
@@ -252,6 +260,7 @@ fn main() {
             op_breakpoint,
             opt.no_trace,
             opt.max_steps,
+            opt.trace_instructions,
         ),
     }
 
