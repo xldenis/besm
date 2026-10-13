@@ -326,7 +326,7 @@ fn main() {
     use crate::vm::mag::MagTape;
     let mut y = [MagTape::new(), MagTape::new(), MagTape::new(), MagTape::new()];
 
-    let mut mem = Memory::new_with_bootloader(&mut is_buf, &bootloader);
+    let mut mem = Memory::new_with_bootloader(&mut is_buf, &bootloader, opt.control_panel);
     let mut vm = VM::new(&mut mem, &mut x, &mut y, opt.start_address as u16);
 
     // Convert CLI op_breakpoint tuple to OpBreakpoint struct

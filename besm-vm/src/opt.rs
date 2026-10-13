@@ -95,6 +95,17 @@ pub struct Opts {
 
     #[arg(long = "max-steps", help = "Abort the trace after executing this many instructions")]
     pub max_steps: Option<u64>,
+
+    #[arg(long = "control-panel", value_parser = parse_hex_word, value_name = "HEX", default_value = "0", help = "Contents of the control-panel cell DS 1100 (39-bit word in hex, e.g. 4 = unity in the third place)")]
+    pub control_panel: u64,
+}
+
+fn parse_hex_word(s: &str) -> Result<u64, String> {
+    let w = u64::from_str_radix(s.trim_start_matches("0x"), 16).map_err(|_| format!("Invalid hex word: '{}'", s))?;
+    if w >> 39 != 0 {
+        return Err(format!("{} does not fit in 39 bits", s));
+    }
+    Ok(w)
 }
 
 use crate::vm::mag::MagDrive;

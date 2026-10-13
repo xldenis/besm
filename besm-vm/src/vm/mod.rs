@@ -57,9 +57,11 @@ impl<'a> Memory<'a> {
     }
 
     // This method leaks memory! I haven't figured out the right api for this yet :/
-    pub fn new_with_bootloader(is: &'a mut [u64; 1023], boot: &'a [u64; 9]) -> Memory<'a> {
+    pub fn new_with_bootloader(is: &'a mut [u64; 1023], boot: &'a [u64; 9], control_panel: u64) -> Memory<'a> {
         let ds = Box::leak(Box::new(ds::DS));
         ds[..9].copy_from_slice(&boot[..]);
+        // DS 1100: control-panel cell
+        ds[1280 - 1025] = control_panel;
         Memory { is: is, ds: ds }
     }
 
