@@ -469,7 +469,7 @@ pp3_1 = do
 
   -}
   operator 32 $ do
-    comp counterK counterKlast (op 28) (op 33) -- inferred
+    comp counterK counterKlast (op 27) (op 33)
   {-
 
   Op. 33 calculates and sets the cell 000C the new value of K_f, changed through elimination of the open-parentheses of loops and signs of operator numbers.
