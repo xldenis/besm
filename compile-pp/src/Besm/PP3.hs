@@ -366,7 +366,7 @@ pp3_1 = do
 
   operator 21 $ do
     shift cellA (left 11) cellA
-    bitAnd currentInstr (var "all-but-first") currentInstr
+    bitAnd currentInstr (var "all-but-second") currentInstr
     ai currentInstr cellA currentInstr
     chain (op 22)
   {-
