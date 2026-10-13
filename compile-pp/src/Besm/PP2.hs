@@ -69,7 +69,7 @@ mp2 = do
 
   let cellJ = Absolute 0x0001
 
-  local "shift-template" (Template (Shift cellJ (right 22) cellJ)) -- shift ? ? ?
+  local "shift-template" (Template (ShiftAll cellJ (right 22) cellJ))
   local "select-template" (Template (LogMult (var "selected") (var "addr-selectors") cellJ)) -- \^ ? ? ?
   shiftIncr <- local "shift-incr" (Raw 0)
   finalSelect <- local "final-select" (Raw 0)
@@ -402,7 +402,7 @@ mp2 = do
     -- Increment addr-selector in op 9 to extract next address from instruction
     ai (op 9) oneSndAddr (op 9)
     -- Adjust shift: right 22 -> right 11 -> right 0 (subtract 11 each iteration)
-    sub' (op 9 `offAddr` 1) (var "shift-dec11") (op 9 `offAddr` 1)
+    sub' (op 9 `offAddr` 1) (var "shift-back-change") (op 9 `offAddr` 1)
 
     -- Reset/adjust inner loop selectors
     ai (op 12) oneSndAddr (op 12)
