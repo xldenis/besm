@@ -986,13 +986,10 @@ pp3_2 = do
     Op. 18 forms Mbar, R_O*, Rbar and R_f*.
   -}
   operator 18 $ do
-    -- (P/d)_к = Mк
-    sub' m1 one m0final
-    -- М = M_к - М_0
-    sub' m0final o0final (var "mBar")
-    -- (P/d)_к = Mк + P/d
-    -- not sure where 0x3EE is from and whether there's a well known value associated
-    sub' m0final cell_0005 r0final
+    -- R_0* = M_1^(l+1)* - 1 and M̄ = R_0* - M_0*
+    sub' m1 one r0final
+    sub' r0final m0final (var "mBar")
+    sub' r0final cell_0005 rffinal
     chain (op 19)
 
   {-
@@ -1015,8 +1012,8 @@ pp3_2 = do
     -- ΔГ = Г₀ - ɣ₀
     -- need to correct the header offsets
     sub' k0 gamma0 deltaGamma -- todo: this is out of whack
-    -- Δ(P/d) = (P/ya)₀ - (P/ya)ₑ old
-    sub' m0final (var "const_033B") deltaRPD
+    -- Δ(P/d) = (P/ya)₀ - (P/ya)₀ old
+    sub' r0final (var "const_033B") deltaRPD
     -- ΔК = Кf - Кo (strange...)
     sub' k0final k0 deltaK
     -- inlined end to op 21
