@@ -1680,7 +1680,7 @@ pp3_4 = do
   Op. 14 verifies if it is necessar yto print the constants from the block (YEs -- op. 15, No -- op. 16).
   -}
   operator 14 $ do
-    comp const_0305 controlFlags (op 26) (op 15)
+    comp const_0305 controlFlags (op 16) (op 15)
 
   {-
   Op. 15 prints the constants from block gamma.
