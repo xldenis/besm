@@ -330,7 +330,8 @@ lowerLogicalOperator var op ranges =
   -- type 8 (a < x)
   lowerRange (nm, S.RightImproperInterval r) = (lowerOpSign nm, RightImproper, lowerQuantity r, Nothing)
   lowerRange (nm, S.RightImproperSemiInterval r) = (lowerOpSign nm, RightImproperSemi, lowerQuantity r, Nothing)
-  lowerRange (nm, S.Interval l r) = error "Interval not yet implemented."
+  -- type 19 (a < x < b)
+  lowerRange (nm, S.Interval l r) = (lowerOpSign nm, Interval, lowerQuantity l, Just (lowerQuantity r))
   lowerRange (nm, S.SemiInterval l r) = error "SemiInterval not yet implemented."
   lowerRange (nm, S.SemiSegment l r) = error "SemiSegment not yet implemented."
   lowerRange (nm, S.Segment l r) = error "Segment not yet implemented."
