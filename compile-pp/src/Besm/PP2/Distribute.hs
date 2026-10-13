@@ -335,7 +335,7 @@ pp2_3 = do
   exit from the sub-routine if beta_c = beta_0,
   -}
   operator 29 $ do
-    compMod betaCounter one (op 43) (op 30)
+    compMod betaDiff one (op 43) (op 30)
   {-
   Op. 30 forms the initial form of the instruction for transfer from block beta.
   -}
