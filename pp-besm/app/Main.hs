@@ -16,12 +16,24 @@ import Besm.Parser
 import Besm.Put
 import Besm.Syntax
 
+import Numeric (readHex)
 import System.Environment
 
 import Text.PrettyPrint.HughesPJClass (pPrint, vcat, (<+>))
 
 fileArg :: S.Parser String
 fileArg = strArgument (metavar "FILE" <> help "location of source file")
+
+betaCrArg :: S.Parser Int
+betaCrArg =
+  option (maybeReader hex) $
+    long "beta-cr"
+      <> metavar "HEX"
+      <> help "β_cr, the last cell of block β (the cell below PP-2)"
+ where
+  hex s = case readHex s of
+    [(n, "")] -> Just n
+    _ -> Nothing
 
 options :: IO ((), IO ())
 options =
@@ -36,7 +48,7 @@ options =
       "print"
       "output the binary representation of the program"
       printCommand
-      fileArg
+      ((,) <$> betaCrArg <*> fileArg)
 
 parseFromFile file = do
   f <- T.readFile file
@@ -69,11 +81,11 @@ codeCommand f = do
   print "Block K"
   prettyPrint $ blockK qa (programme lowered)
 
-printCommand :: String -> IO ()
-printCommand f = do
+printCommand :: (Int, String) -> IO ()
+printCommand (betaCr, f) = do
   pp <- parseFromFile f
   let lowered = lowerProgramme pp
-      encoded = encodeProgramme lowered
+      encoded = encodeProgramme betaCr lowered
 
   mapM_ (Prelude.putStrLn . toHexString) encoded
 

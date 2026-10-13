@@ -117,6 +117,15 @@ def parse_sm(path):
     return procs
 
 
+def beta_cr(images):
+    """β_cr, the cell below PP-2's resident region (`data start` in the PP-2 source map)."""
+    with open(os.path.join(images, "pp2.sm")) as f:
+        for line in f:
+            if line.split()[1:] == ["data", "start."]:
+                return int(line.split()[0]) - 1
+    sys.exit("no `data start` in pp2.sm")
+
+
 def parse_layout(path):
     """Parse the Dump.hs output -> {pass: [proc dict]}."""
     mods = {}
@@ -419,7 +428,7 @@ def run_spec(spec, args, rundir):
         with open(pp, "w") as f:
             f.write(spec["inline"])
     tape = os.path.join(rundir, safe + ".tape.txt")
-    r = subprocess.run([args.pp_besm, "print", pp], capture_output=True, text=True)
+    r = subprocess.run([args.pp_besm, "print", "--beta-cr", "%X" % args.beta_cr, pp], capture_output=True, text=True)
     if r.returncode != 0:
         return spec["name"], None, "encode failed: " + r.stderr.strip().splitlines()[-1] if r.stderr.strip() else "encode failed"
     with open(tape, "w") as f:
@@ -774,6 +783,7 @@ def main():
     ap.add_argument("--summary-only", action="store_true", help="only the summary table in report.md")
     ap.add_argument("--compare", nargs="*", help="report.json of another run to compare against (summary table)")
     args = ap.parse_args()
+    args.beta_cr = beta_cr(args.images)
 
     os.makedirs(args.out, exist_ok=True)
     rundir = os.path.join(args.out, "runs")

@@ -206,6 +206,19 @@ def header_address(images):
     raise HarnessError(f"could not find `final-header` in {sm}")
 
 
+def beta_cr(images):
+    """β_cr, the cell below PP-2's resident region (`data start` in the PP-2 source map)."""
+    sm = os.path.join(images, "pp2.sm")
+    try:
+        with open(sm) as f:
+            for line in f:
+                if line.split()[1:] == ["data", "start."]:
+                    return int(line.split()[0]) - 1
+    except FileNotFoundError:
+        pass
+    raise HarnessError(f"could not find `data start` in {sm}")
+
+
 # ---------------------------------------------------------------------------
 # Pipeline
 
@@ -228,7 +241,8 @@ def execute(tools, pp_path, workdir, start=None, control_panel=None):
 
     # 1. encode
     tape = os.path.join(workdir, "tape.txt")
-    res = subprocess.run([*tools.pp_besm, "print", pp_path], capture_output=True, text=True)
+    beta = f"{beta_cr(tools.images):X}"
+    res = subprocess.run([*tools.pp_besm, "print", "--beta-cr", beta, pp_path], capture_output=True, text=True)
     if res.returncode != 0:
         lines = [l for l in res.stderr.splitlines() if l.strip() and not l.lstrip().startswith("CallStack")]
         raise EncodeError(" / ".join(l.strip() for l in lines) or "pp-besm failed")

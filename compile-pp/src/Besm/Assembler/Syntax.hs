@@ -31,6 +31,8 @@ data Address
     RTC Address
   | ProcStart String
   | ProcEnd String
+  | -- | First cell of the module's default data, the lowest cell above the padding
+    DataStart
   deriving (Show, Eq, Ord)
 
 -- | Basic pretty-printing of addresses.
@@ -44,6 +46,7 @@ formatAddr (Unknown str) = "uk. " ++ str
 formatAddr (RTC a) = "rtc. " ++ formatAddr a
 formatAddr (ProcStart s) = "proc start. " ++ s
 formatAddr (ProcEnd s) = "proc end. " ++ s
+formatAddr DataStart = "data start."
 
 -- | Smart constructor to offset from an address.
 offAddr (Offset a o) i = Offset a (o + i)

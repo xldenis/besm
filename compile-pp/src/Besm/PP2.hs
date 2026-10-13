@@ -40,7 +40,7 @@ gammaTransfer = Procedure "MP-2" (op 39)
 header = Unknown "programme header table" `offAddr` 6 -- This should be cell 7
 
 gammaInitial = header `offAddr` 6
-gammaTransInit = Unknown "ɣ-trans-initial"
+gammaTransInit = Unknown "trans-initial"
 betaInitial = header `offAddr` 8
 alphaInitial = header `offAddr` 7
 
@@ -69,10 +69,10 @@ mp2 = do
 
   let cellJ = Absolute 0x0001
 
-  local "shift-template" (Template (Shift cellJ (right 22) cellJ)) -- shift ? ? ?
+  local "shift-template" (Template (ShiftAll cellJ (right 22) cellJ))
   local "select-template" (Template (LogMult (var "selected") (var "addr-selectors") cellJ)) -- \^ ? ? ?
-  shiftIncr <- local "shift-incr" (Raw 0)
-  finalSelect <- local "final-select" (Raw 0)
+  shiftIncr <- local "shift-incr" (Template (ShiftAll zero (left 22) zero))
+  finalSelect <- local "final-select" (Template (LogMult (var "selected") (var "addr-selectors" `offAddr` 2) cellJ))
 
   -- local "p" Cell
   -- local "q" Cell
@@ -82,10 +82,7 @@ mp2 = do
   global "V" Cell
   global "U" Cell
 
-  -- these should all be merged together
-  global "ɣ-trans-initial" (Template (TN (var "builder") (Absolute 1) UnNormalized))
-  global "β-trans-initial" (Template (TN (var "builder") (Absolute 1) UnNormalized))
-  global "α-trans-initial" (Template (TN (var "builder") (Absolute 1) UnNormalized))
+  global "trans-initial" (Template (TN (var "builder") (Absolute 1) UnNormalized))
 
   -- same
   global "builder" (Raw 0)
@@ -105,8 +102,8 @@ mp2 = do
     counter i in the initial positions.
   -}
   operator 1 $ do
-    tN' gammaTransInit gammaTransfer
     tN' gammaInitial gammaCounter
+    ai gammaTransInit gammaInitial gammaTransfer
 
     ai initialI one counterI
 
@@ -191,14 +188,14 @@ mp2 = do
   let selectTemplate = Unknown "select-template"
   let shiftTemplate = Unknown "shift-template"
 
-  local "select-loop-end" (Template (LogMult (var "selected") (var "addr-selectors" `offAddr` 2) cellJ))
+  local "select-loop-end" (Template (LogMult (var "selected") (var "addr-selectors" `offAddr` 3) cellJ)) -- points one past the masks
 
   let outerloopEnd = Unknown "select-loop-end"
 
   let shiftI = op 9 `offAddr` 1
   let selectI = op 9
 
-  local "shift-back" (Template (Shift cellL (left 22) cellL))
+  local "shift-back" (Template (ShiftAll cellL (left 22) cellL))
 
   operator 6 $ do
     tN' zero cellP
@@ -208,7 +205,7 @@ mp2 = do
     tN' selectTemplate selectI
     tN' shiftTemplate shiftI
 
-    tN' (var "shift-back") (op 16 `offAddr` 2)
+    tN' (var "shift-back") (op 16 `offAddr` 3)
 
     chain (op 7)
   {-
@@ -232,7 +229,7 @@ mp2 = do
   operator 8 $ do
     tN' finalSelect selectI
     sub' shiftI shiftIncr shiftI
-    -- sub' shiftI shiftIncr shiftI
+    sub' (op 16 `offAddr` 3) shiftIncr (op 16 `offAddr` 3) -- step shift: left 22 -> left 0
     chain (op 9)
   {-
   Op. 9 extracts the next address from the selected instruction, beginning
@@ -271,19 +268,19 @@ mp2 = do
       [ Raw $ 0b1111_1111 `B.shift` 24
       , Raw $ 0b1111_1111 `B.shift` 16
       , Raw $ 0b1111_1111 `B.shift` 08
+      , Raw $ (0x400 `B.shift` 22) B..|. 0x400 -- 1000 _ 1000: step-sign threshold
       ]
 
   let cellHead = Absolute 0x0001
   let va = wm
   vaSelect <- local "va-select" (Template (LogMult va (var "va-selectors") cellL))
-  vaShift <- local "va-shift" (Template (Shift cellL (left 24) cellL))
+  vaShift <- local "va-shift" (Template (Shift cellL (right 24) cellL))
 
   local "ugh-1" (Template (TN zero va UnNormalized))
   local "ugh-2" (Template (LogMult zero (var "addr-selectors") cellHead))
 
-  local "neg-bit" (Raw $ 1 `B.shift` 32)
 
-  local "end-loop" (Template (LogMult va (var "va-selectors" `offAddr` 2) cellL))
+  local "end-loop" (Template (LogMult va (var "va-selectors" `offAddr` 3) cellL)) -- points one past the masks
 
   operator 11 $ mdo
     shift nextAddr (left 22) nextAddr
@@ -350,7 +347,7 @@ mp2 = do
   Op. 17 determines the sign of the step.
   -}
   operator 17 $ do
-    comp (var "neg-bit") cellHead (op 19) (op 18)
+    compMod (var "va-selectors" `offAddr` 3) cellHead (op 19) (op 18)
 
   {-
   If the step is positive, op. 18 functions while if it is negative, op. 19.
@@ -371,15 +368,14 @@ mp2 = do
   Op. 20 prepares selection of the next parameter code from the information on
   the variable address.
   -}
-  local "shift-dec8" (Raw $ 0x8 `B.shift` 11)
-  local "shift-dec11" (Raw $ 11 `B.shift` 11)
+  local "shift-dec8" (Template (Shift zero (left 8) zero))
 
   operator 20 $ do
     ai (op 12) oneSndAddr (op 12)
     sub' (op 12 `offAddr` 1) (var "shift-dec8") (op 12 `offAddr` 1)
 
     ai (op 16) oneSndAddr (op 16)
-    sub' (op 6 `offAddr` 1) (var "shift-dec11") (op 16 `offAddr` 1)
+    sub' (op 16 `offAddr` 1) (var "shift-back-change") (op 16 `offAddr` 1)
 
     chain (op 21)
 
@@ -388,9 +384,7 @@ mp2 = do
   number of parameter codes in the information on the variable address).
   -}
   operator 21 $ do
-    -- If (op 12) < end-loop, continue inner loop; else exit to op 22
-    -- Use compWord since we're comparing instruction templates (bit patterns), not floating-point numbers
-    compWord (op 12) (var "end-loop") (op 12) (op 22)
+    compMod (op 12) (var "end-loop") (op 12) (op 22)
 
   {-
   Op. 22 prepares testing of the following address of the instruction.
@@ -401,13 +395,9 @@ mp2 = do
   operator 22 $ do
     -- Increment addr-selector in op 9 to extract next address from instruction
     ai (op 9) oneSndAddr (op 9)
+    sub' (op 16 `offAddr` 3) (var "shift-back-change") (op 16 `offAddr` 3)
     -- Adjust shift: right 22 -> right 11 -> right 0 (subtract 11 each iteration)
-    sub' (op 9 `offAddr` 1) (var "shift-dec11") (op 9 `offAddr` 1)
-
-    -- Reset/adjust inner loop selectors
-    ai (op 12) oneSndAddr (op 12)
-    sub' (op 16 `offAddr` 2) (var "shift-back-change") (op 16 `offAddr` 2)
-    sub' (op 12 `offAddr` 1) (var "shift-back-change") (op 12 `offAddr` 1)
+    sub' (op 9 `offAddr` 1) (var "shift-back-change") (op 9 `offAddr` 1)
 
     chain (op 23)
 
@@ -418,8 +408,7 @@ mp2 = do
 
   operator 23 $ do
     -- Compare addr-selector at op 9 with end condition (not op 12 which is for inner loop)
-    -- Use compWord since we're comparing instruction templates (bit patterns), not floating-point numbers
-    compWord (op 9) (var "select-loop-end") (op 9) (op 24)
+    compMod (op 9) (var "select-loop-end") (op 9) (op 24)
 
   {-
   Op. 24 verifies if the given instruction depends on parameter i (YES -- op.
@@ -545,8 +534,9 @@ mp2 = do
   {-
     Op. 34, comparing beta_c and beta_cr, tests block beta for "overflow".
   -}
+  betaCr <- local "β_cr" (Addr Third (DataStart `offAddr` (-1)))
   operator 37 $ do
-    compWord betaCounter (Absolute 0x000) (op 32 `offAddr` 3) (op 38)
+    compMod betaCounter betaCr (op 32 `offAddr` 3) (op 38)
 
   {-
     Op. 38 is a check stop for overflow.

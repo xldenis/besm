@@ -1,0 +1,29 @@
+# Loop control instructions push block K past K_cr.
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+i : i_in = 0, i_fin = 3
+
+3. List of Constants and Variable Quantities
+
+0, 1, 3, s, x
+
+4. Logical Scheme
+
+0 => s; 0 => x; [i s + 1 => s];
+L0100 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0101 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0102 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+L0103 x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x; x + 1 => x;
+stop
+'''
+
+[expect]
+compile_stop = "MP-2 op 35"
