@@ -290,7 +290,7 @@ pp2_1 = do
 
   operator 14 $ do
     shift parameterInfo (left 11) builtComp
-    addE builtComp parameterInfo builtComp
+    addE' builtComp parameterInfo builtComp
     cccc (Procedure "MP-2" (op 4))
 
   {-
