@@ -411,8 +411,7 @@ mp2 = do
 
   operator 23 $ do
     -- Compare addr-selector at op 9 with end condition (not op 12 which is for inner loop)
-    -- Use compWord since we're comparing instruction templates (bit patterns), not floating-point numbers
-    compWord (op 9) (var "select-loop-end") (op 9) (op 24)
+    compMod (op 9) (var "select-loop-end") (op 9) (op 24)
 
   {-
   Op. 24 verifies if the given instruction depends on parameter i (YES -- op.
