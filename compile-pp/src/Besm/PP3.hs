@@ -702,7 +702,6 @@ pp3_2 = do
   gammaBar <- global "gammaBar" Cell  -- 03E4
 
 
-  p0 <- local "P0" Cell          -- 0008
   -- c0 <- local "C0" Cell       -- 03EA (also Ko)
 
   -- hrrmmm 
@@ -981,7 +980,7 @@ pp3_2 = do
   -}
   operator 17 $ do
     -- Fetch counter < Пk ? YES - op 3
-    comp fetchCounter p0 (op 3) (op 18)
+    comp fetchCounter vf (op 3) (op 18)
 
   {-
     Op. 18 forms Mbar, R_O*, Rbar and R_f*.
