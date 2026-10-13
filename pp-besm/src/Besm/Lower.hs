@@ -334,7 +334,8 @@ lowerLogicalOperator var op ranges =
   lowerRange (nm, S.Interval l r) = (lowerOpSign nm, Interval, lowerQuantity l, Just (lowerQuantity r))
   -- type 18 (a < x <= b)
   lowerRange (nm, S.SemiInterval l r) = (lowerOpSign nm, SemiInterval, lowerQuantity l, Just (lowerQuantity r))
-  lowerRange (nm, S.SemiSegment l r) = error "SemiSegment not yet implemented."
+  -- type 3 (a <= x < b)
+  lowerRange (nm, S.SemiSegment l r) = (lowerOpSign nm, SemiSegment, lowerQuantity l, Just (lowerQuantity r))
   lowerRange (nm, S.Segment l r) = error "Segment not yet implemented."
 
 lowerExp :: S.SchemaExpr -> [Operator]
