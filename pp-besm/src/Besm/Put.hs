@@ -435,8 +435,8 @@ packCells [] = []
 encodeCode :: QuantityAddresses -> [Operator] -> [IntermediateValue]
 encodeCode pa (Arith op : ops) = arithOpcode op : encodeCode pa ops
 encodeCode pa (Parameter p : ops) = Short (fromJust $ unQ p `lookup` pa) : encodeCode pa ops
-encodeCode pa (OperatorSign os : LogicalOperator lo : o : ops) = encodeLogicalOp pa (Just os) lo o ++ encodeCode pa ops
-encodeCode pa (LogicalOperator lo : o : ops) = encodeLogicalOp pa Nothing lo o ++ encodeCode pa ops
+encodeCode pa (OperatorSign os : LogicalOperator lo : ops) = encodeLogicalOp pa (Just os) lo (encodeCode pa ops)
+encodeCode pa (LogicalOperator lo : ops) = encodeLogicalOp pa Nothing lo (encodeCode pa ops)
 encodeCode pa (OperatorSign os : ops) = Full (buildInstruction operatorSign (getOperator os) b0 b0) : encodeCode pa ops
 encodeCode pa (LoopOpen p : ops) = Full (buildInstruction operatorSign (quantityOffsetBits pa p) b0 b0) : encodeCode pa ops
 encodeCode pa (LoopClose : ops) = Full (buildInstruction (mkBV knownNat 0x01F) b13FF b13FF b13FF) : encodeCode pa ops
@@ -444,7 +444,6 @@ encodeCode pa (LoopClose : ops) = Full (buildInstruction (mkBV knownNat 0x01F) b
   b13FF = mkBV knownNat 2047 -- besm: 13FF (aka 2047, aka all 1s)
 encodeCode pa (NS ns a b c : ops) = Full (buildInstruction (putOpCode ns) (bvAddr pa a) (bvAddr pa b) (bvAddr pa c)) : encodeCode pa ops
 encodeCode pa (Empty : ops) = Full b0 : encodeCode pa ops
-encodeCode pa [LogicalOperator lo] = encodeLogicalOp pa Nothing lo Empty
 encodeCode pa [] = []
 
 {-
@@ -537,15 +536,15 @@ normToBit NS.UnNormalized = bit 5
   """
 -}
 
-encodeLogicalOp :: QuantityAddresses -> Maybe OperatorSign -> LogicalOperator -> Operator -> [IntermediateValue]
-encodeLogicalOp pa opSign (Op x defaultOp branches) following =
+encodeLogicalOp :: QuantityAddresses -> Maybe OperatorSign -> LogicalOperator -> [IntermediateValue] -> [IntermediateValue]
+encodeLogicalOp pa opSign (Op x defaultOp branches) rest0 =
   let
-    followingOperator = encodeCode pa [following]
-    thirdAddress = extract instAddr3 (head $ packCells followingOperator)
+    rest = if null rest0 then [Full b0] else rest0
+    thirdAddress = extract instAddr3 (head $ packCells rest)
     padding = ([Full b0 | not (thirdAddress == b0)])
     operatorHead = Full $ buildInstruction operatorSign (maybe b0 getOperator opSign) (quantityOffsetBits pa x) (getOperator defaultOp)
    in
-    operatorHead : map encodeBranch branches ++ padding ++ followingOperator
+    operatorHead : map encodeBranch branches ++ padding ++ rest
  where
   {-
     """
