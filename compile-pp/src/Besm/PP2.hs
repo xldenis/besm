@@ -271,6 +271,7 @@ mp2 = do
       [ Raw $ 0b1111_1111 `B.shift` 24
       , Raw $ 0b1111_1111 `B.shift` 16
       , Raw $ 0b1111_1111 `B.shift` 08
+      , Raw $ (0x400 `B.shift` 22) B..|. 0x400 -- 1000 _ 1000: step-sign threshold
       ]
 
   let cellHead = Absolute 0x0001
@@ -281,7 +282,6 @@ mp2 = do
   local "ugh-1" (Template (TN zero va UnNormalized))
   local "ugh-2" (Template (LogMult zero (var "addr-selectors") cellHead))
 
-  local "neg-bit" (Raw $ 1 `B.shift` 32)
 
   local "end-loop" (Template (LogMult va (var "va-selectors" `offAddr` 3) cellL)) -- points one past the masks
 
@@ -350,7 +350,7 @@ mp2 = do
   Op. 17 determines the sign of the step.
   -}
   operator 17 $ do
-    comp (var "neg-bit") cellHead (op 19) (op 18)
+    compMod (var "va-selectors" `offAddr` 3) cellHead (op 19) (op 18)
 
   {-
   If the step is positive, op. 18 functions while if it is negative, op. 19.
