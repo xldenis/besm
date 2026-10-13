@@ -136,7 +136,7 @@ arithCoder = do
   local "0xc" (Raw 0x0c) -- code of the cube symbol (op 15)
   local "0xfd" (Raw 0xfd)
   local "0xff" (Raw 0xff)
-  local "0x800000" (Raw 0)
+  local "0x800000" (Raw 0x800000)
 
   local "5" (Raw 5)
   local "6" (Raw 6)
@@ -827,9 +827,8 @@ arithCoder = do
     0000 00 | 000 0000 0010 000 0000 0000 000 0000 0000  = 0x800000
   -}
 
-  let aiConstant = Absolute (unsafeFromBesmAddress "110F") -- address of cell holding 0x1FFFFF800
   operator 61 $ do
-    ai cellE aiConstant cellE
+    sub' cellE oneSndAddr cellE
     chain (op 62)
 
   {-
@@ -845,8 +844,7 @@ arithCoder = do
 
   operator 62 $ do
     let compVal = Unknown "0x800000"
-
-    compWord cellE compVal (op 64) (op 63)
+    compWord cellE compVal (op 63) (op 64)
 
   {-
   Op. 63 sends to the partial programme the code of the multiple
