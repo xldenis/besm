@@ -390,13 +390,17 @@ pp2_3 = do
   AI its relative address. The relative address Delta = - (K_AI - (K + alpha)),
   where the same notation is employed as in op. 21.
   -}
+  local "1200 _ 1200" (Raw $ (0x600 `B.shift` 22) B..|. 0x600)
+  local "opcode and second mask" (Raw $ (0x3F `B.shift` 33) B..|. (0x7FF `B.shift` 11))
   operator 35 $ do
-    bitAnd (var "current") thirdAddr temp
-    sub' (wm `offAddr` 3) temp temp
-    sub' temp betaDiff temp
+    bitAnd (var "current") thirdAddr temp -- K
+    sub' (wm `offAddr` 3) temp temp -- K_AI - K
+    sub' temp alphaDiff temp -- |Δ| = K_AI - (K + alpha)
     shift temp (left 22) temp2
-    ai temp temp2 temp
-    bitAnd (var "current") secondAddr temp2 -- this uses cell 3A7 why?
+    ai temp temp2 temp -- |Δ| in A1 and A3
+    ai temp (var "1200 _ 1200") temp -- Δ in A1 and A3
+    bitAnd (var "current") (var "opcode and second mask") temp2
+    ai temp2 temp (var "current") -- AI with relative addresses
     {-
     Op. 36 transfers the instruction from the standard cell to the programme.
     -}
