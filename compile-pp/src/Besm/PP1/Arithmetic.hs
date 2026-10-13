@@ -333,7 +333,7 @@ arithCoder = do
   let xf0 = Unknown "0xf0"
 
   operator 19 $ callRtc (op 73) (op 79) >> chain (op 20)
-  operator 20 $ comp xf0 cellB (op 21) (op 25)
+  operator 20 $ comp cellB xf0 (op 25) (op 21)
 
   {-
 
