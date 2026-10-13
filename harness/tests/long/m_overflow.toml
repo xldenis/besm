@@ -1,0 +1,22 @@
+# A block of 1100 cells does not fit.
+
+program = '''
+1. Variable Addresses
+
+(a) Block a (1100 cells)
+
+<a_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+5, p
+
+4. Logical Scheme
+
+5 => a_0; a_0 => p; stop
+'''
+
+[expect]
+compile_stop = "II-PP-3 op 9"

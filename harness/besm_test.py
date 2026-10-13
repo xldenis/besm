@@ -172,6 +172,19 @@ def quantity_names(source):
     return [item.strip() for item in body.split(",") if item.strip()]
 
 
+def block_bases(source, header):
+    """{letter: address of its first cell}: PP-3 lays the storage blocks of section 1 out one after the other
+    from M0*+1, in the order of the section (blocks formed in block C, `at q`, take no room there)."""
+    m = re.search(r"^\s*1\.[^\n]*\n(.*?)^\s*2\.", source, re.S | re.M)
+    bases, addr = {}, header["m0"] + 1
+    for name, size, at in re.findall(r"^\s*\((\w)\)\s*Block\s+\w\s*\((\d+)\s*cells\)\s*(at\b)?", m.group(1) if m else "", re.M):
+        if at:
+            continue
+        bases[name] = addr
+        addr += int(size)
+    return bases
+
+
 def is_constant(name):
     try:
         float(name)
@@ -208,7 +221,7 @@ class Execution:
     start: int = None
 
 
-def execute(tools, pp_path, workdir, start=None):
+def execute(tools, pp_path, workdir, start=None, control_panel=None):
     with open(pp_path) as f:
         source = f.read()
     ex = Execution(source=source, workdir=workdir)
@@ -236,6 +249,8 @@ def execute(tools, pp_path, workdir, start=None):
             f"--md2={tape}",
             f"--md1-out={md1}",
             f"--start-address={COMPILER_START}",
+            # contents of the control-panel cell DS 1100 (IV-PP-3's print/convert options)
+            *([f"--control-panel={control_panel}"] if control_panel is not None else []),
         ],
         [f"{hdr}:{hdr + len(HEADER_FIELDS) - 1}"],
     )
@@ -278,6 +293,11 @@ class Spec:
     start: int = None
     xfail: str = None
     skip: str = None
+    k: dict = None  # [expect.k]: assertions on the disassembled block K
+    compile_stop: str = None  # expected location of the compile-time stop, e.g. "MP-1 op 14"
+    control_panel: str = None  # hex contents of the control-panel cell DS 1100 during the compile
+    compile_printed: list = None  # exact list of PN outputs of the compile (39-bit hex)
+    blocks: dict = field(default_factory=dict)  # [expect.blocks]: block letter -> values of its cells (from its first)
 
 
 def load_spec(path):
@@ -304,7 +324,18 @@ def load_spec(path):
         start=data.get("start"),
         xfail=data.get("xfail"),
         skip=data.get("skip"),
+        k=exp.get("k"),
+        compile_stop=exp.get("compile_stop"),
+        control_panel=data.get("control_panel"),
+        compile_printed=exp.get("compile_printed"),
+        blocks=exp.get("blocks", {}),
     )
+    if spec.control_panel is not None:
+        int(spec.control_panel, 16)  # must be a hex word
+    if spec.k is not None:
+        unknown = set(spec.k) - {"instructions", "count", "contains", "excludes"}
+        if unknown:
+            raise HarnessError(f"{path}: unknown [expect.k] keys {sorted(unknown)}")
     spec.inline = data.get("program")
     return spec
 
@@ -313,12 +344,115 @@ def close(actual, expected, tol):
     return abs(actual - expected) <= tol * max(1.0, abs(expected))
 
 
-def check(spec, ex):
+def instruction_text(line):
+    """`  19  Add  16 17 24  0.0312  0204008818  0000...` -> `Add 16 17 24` (drops address, float, hex, binary)."""
+    return " ".join(line.split()[1:-3])
+
+
+def block_k(tools, ex):
+    """The disassembled words of block K (K0*+1 .. γ0*) of the finished programme, as instruction texts."""
+    h = ex.header
+    if h["gamma0"] < h["k0"] + 1:
+        return []
+    return [instruction_text(l) for l in disassemble(tools, ex, h["k0"] + 1, h["gamma0"])]
+
+
+def check_k(k, lines):
+    """[expect.k]: `instructions` = number of words in block K; `count` = {regex: number of K words matching};
+    `contains` / `excludes` = regexes that some / no K word must match (re.search on the instruction text)."""
+    failures = []
+    if "instructions" in k and len(lines) != k["instructions"]:
+        failures.append(f"K: expected {k['instructions']} words, got {len(lines)}")
+    for rx, n in k.get("count", {}).items():
+        got = sum(1 for l in lines if re.search(rx, l))
+        if got != n:
+            failures.append(f"K: expected {n} words matching /{rx}/, got {got}")
+    for rx in k.get("contains", []):
+        if not any(re.search(rx, l) for l in lines):
+            failures.append(f"K: no word matches /{rx}/")
+    for rx in k.get("excludes", []):
+        if any(re.search(rx, l) for l in lines):
+            failures.append(f"K: a word matches /{rx}/")
+    if failures:
+        failures.append("K = " + "; ".join(lines))
+    return failures
+
+
+ANON_OPS = 800  # operator numbers from here up are the assembler's anonymous blocks
+
+
+def source_map_procs(images):
+    """{proc name: (start, end, [(addr, op)])} from every *.sm of the images (one file per pass; a pass loads
+    several procedures over the same addresses)."""
+    procs = {}
+    for sm in sorted(glob.glob(os.path.join(images, "*.sm"))):
+        ops, bounds = {}, {}
+        with open(sm) as f:
+            for line in f:
+                if m := re.match(r'(\d+) proc\. "([^"]+)" op\. (\d+)', line):
+                    ops.setdefault(m.group(2), []).append((int(m.group(1)), int(m.group(3))))
+                elif m := re.match(r"(\d+) proc (start|end)\. (\S+)", line):
+                    bounds.setdefault(m.group(3), {})[m.group(2)] = int(m.group(1))
+        for name, entries in ops.items():
+            b = bounds.get(name, {})
+            procs[name] = (b.get("start", min(a for a, _ in entries)), b.get("end", max(a for a, _ in entries)), sorted(entries))
+    return procs
+
+
+def stop_locations(images, detail):
+    """`PROC op N` for each procedure whose code covers the address where the compiler stopped (the VM reports
+    the address of the stop instruction): N is the operator with the nearest start at or below it. Passes are
+    overlays, so several procedures can cover one address; a spec names one of them."""
+    m = re.search(r"stopped at (\d+)", detail)
+    if not m:
+        return []
+    addr = int(m.group(1))
+    locs = []
+    for name, (start, end, entries) in source_map_procs(images).items():
+        if start <= addr <= end:  # the end marker is the last cell of the procedure
+            below = [op for a, op in entries if a <= addr]
+            if below:
+                op = below[-1]
+                # anonymous blocks (temporary numbers counted down from 999, e.g. a check stop emitted inside an
+                # operator) are named after the book operator laid out before them
+                named = [o for o in below if o < ANON_OPS]
+                locs.append(f"{name} op {op}" if op < ANON_OPS or not named else f"{name} op {named[-1]} (block {op})")
+    return locs
+
+
+def is_compiler_end(images, detail):
+    """The normal end of compilation: the stop in the last book operator of IV-PP-3 (op 32)."""
+    procs = source_map_procs(images)
+    if "IV-PP-3" not in procs:
+        return None
+    last = max(op for _, op in procs["IV-PP-3"][2] if op < ANON_OPS)
+    return f"IV-PP-3 op {last}" in stop_locations(images, detail)
+
+
+def check(spec, ex, k_lines=None, images=None):
     """Return a list of failure messages (empty if the spec is satisfied)."""
     failures = []
     if ex.compile.status != spec.compile:
         failures.append(f"compile: expected {spec.compile}, got {ex.compile.detail}")
         return failures
+    if spec.compile_stop is not None:
+        locs = stop_locations(images, ex.compile.detail)
+        # "PROC op N" matches that operator (an anonymous block is named after the operator laid out before it,
+        # which need not be the one that emitted it); a bare "PROC" matches any stop in the procedure
+        names = {l.split(" (block")[0] for l in locs} | {l.split(" op ")[0] for l in locs}
+        if spec.compile_stop not in names:
+            failures.append(f"compile: expected the stop in {spec.compile_stop}, got {ex.compile.detail} ({', '.join(locs) or 'unknown'})")
+        return failures
+    if spec.compile == "stopped" and is_compiler_end(images, ex.compile.detail) is False:
+        locs = stop_locations(images, ex.compile.detail)
+        failures.append(f"compile: control stop, {ex.compile.detail} ({', '.join(locs) or 'unknown'}), not the end of IV-PP-3")
+        return failures
+    if k_lines is not None:
+        failures += check_k(spec.k, k_lines)
+    if spec.compile_printed is not None:
+        expected = [p.lower() for p in spec.compile_printed]
+        if ex.compile.printed != expected:
+            failures.append(f"compile printed: expected {expected}, got {ex.compile.printed}")
     if ex.run is None:
         return failures
     if ex.run.status != spec.run:
@@ -337,6 +471,18 @@ def check(spec, ex):
                 failures.append(f"[{addr}]: expected word {expected}, got {word:010x}")
         elif not close(decode_float(word), expected, spec.tolerance):
             failures.append(f"[{addr}]: expected {expected}, got {decode_float(word):g}")
+    if spec.blocks:
+        bases = block_bases(ex.source, ex.header)
+        for name, cells in spec.blocks.items():
+            if name not in bases:
+                failures.append(f"block {name}: not a block of the programme")
+                continue
+            for i, expected in enumerate(cells):
+                word = ex.run.memory.get(bases[name] + i)
+                if word is None:
+                    failures.append(f"{name}[{i}]: not in memory dump")
+                elif not close(decode_float(word), expected, spec.tolerance):
+                    failures.append(f"{name}[{i}]: expected {expected}, got {decode_float(word):g}")
     if spec.printed is not None:
         expected = [p.lower() for p in spec.printed]
         if ex.run.printed != expected:
@@ -391,7 +537,7 @@ def cmd_run(tools, args):
     name = os.path.splitext(os.path.basename(args.program))[0]
     workdir = make_workdir(args.keep, name)
     try:
-        ex = execute(tools, args.program, workdir, args.start)
+        ex = execute(tools, args.program, workdir, args.start, args.control_panel)
         report(tools, ex, args.disasm)
         ok = ex.compile.status == "stopped" and ex.run.status == "stopped"
     finally:
@@ -434,8 +580,9 @@ def cmd_test(tools, args):
                 with open(program, "w") as f:
                     f.write(spec.inline)
             try:
-                ex = execute(tools, program, workdir, spec.start)
-                failures = check(spec, ex)
+                ex = execute(tools, program, workdir, spec.start, spec.control_panel)
+                k_lines = block_k(tools, ex) if spec.k is not None and ex.compile.status == "stopped" and ex.header else None
+                failures = check(spec, ex, k_lines, tools.images)
             except EncodeError as e:
                 ex, failures = None, [f"encode: {e}"]
         except HarnessError as e:
@@ -479,6 +626,7 @@ def main():
     run.add_argument("program", help="PP-BESM source file")
     run.add_argument("--disasm", action="store_true", help="disassemble the compiled programme")
     run.add_argument("--start", type=int, help="start address of the compiled programme (default: K0*+1)")
+    run.add_argument("--control-panel", help="hex contents of the control-panel cell DS 1100 during the compile")
 
     test = sub.add_parser("test", parents=[common], help="run test specs")
     test.add_argument("specs", nargs="*", help="spec files or directories (default: harness/tests)")

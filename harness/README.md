@@ -42,9 +42,45 @@ b = 45
 "5" = 10.0
 ```
 
+### Block K: `[expect.k]`
+
+Checks on the instructions of block K, as shown by `run --disasm` (`Mult 18 18 27`, `CLCC 1344`, `Stop`).
+
+```toml
+[expect.k]
+instructions = 5                       # number of words in K
+count = { "^Mult " = 1, "^Add " = 1 }  # regex -> number of words matching
+contains = ["^CLCC 1248$"]             # some word matches
+excludes = ["^Div "]                   # no word matches
+```
+
+Quantity and working-cell addresses depend on the layout. K is checked even if the run fails.
+
+### Control stops: `compile_stop`
+
+A compile that stops anywhere but the end of IV-PP-3 fails, unless the spec expects that stop:
+
+```toml
+[expect]
+compile_stop = "MP-1 op 14"   # or just a procedure, e.g. "PP-1-2"
+```
+
+The programme is not run.
+
+### Control panel: `control_panel` and `compile_printed`
+
+`control_panel` sets DS 1100 during the compile (`run --control-panel HEX`). `compile_printed` is the list of PN
+outputs of the compile.
+
+```toml
+control_panel = "3"
+[expect]
+compile_printed = ["0211111111", "0211111111", ...]
+```
+
 A spec that has neither variable addresses nor parameters declares a one-cell dummy block, `(w) Block w (1 cells)` with `<w_0> = 0`. II-PP-3 ops 3-17 process block V as a do-while (book and draft 9_380-9_381), so they always process cell 0010. If V and P are both empty, that cell holds the first instruction of block K, which gets overwritten.
 
-Named values work for the entries of section 3 ("List of Constants and Variable Quantities"). PP-3 lays block C out in that order right after the parameter counters, so entry *i* is at C0\* + 1 + *i*. Use `[expect.memory]` for anything else, such as variable-address blocks.
+Named values work for the entries of section 3 ("List of Constants and Variable Quantities"). PP-3 lays block C out in that order right after the parameter counters, so entry *i* is at C0\* + 1 + *i*. Use `[expect.blocks]` for storage blocks (`a = [1, 2, 3]` compares the cells of block `a`) and `[expect.memory]` for anything else.
 
 The suite exits non-zero on any FAIL, XPASS or harness ERROR. A programme that `pp-besm` refuses to encode is a test failure (`encode: ...`), not a harness error, so it can be marked `xfail`.
 
@@ -64,5 +100,9 @@ The suite exits non-zero on any FAIL, XPASS or harness ERROR. A programme that `
 | `variable_addresses` | constant subscripts, offsets, strides, negative slopes, 2-D blocks, offsets ≥ 255 coded from the end |
 | `nonstandard` | inline machine instructions with quantities as addresses |
 | `programmes` | small complete programmes: factorial, Fibonacci, maximum, dot product, Horner, TPK |
+| `parentheses` | single, multiple and nested parentheses |
+| `single_place` | `x^2`, `sign`, `cot`, `cos`, `ce n x`, `shift n x` |
+| `loop_bounds` | variable bounds, characteristic loops |
+| `long` | large programmes, block capacities, control stops |
 
 Every spec that fails today is marked `xfail` with the symptom it shows, so a fix shows up as XPASS: drop the `xfail` line when that happens.

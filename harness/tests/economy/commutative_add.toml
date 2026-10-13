@@ -21,3 +21,6 @@ program = '''
 [expect.values]
 c = 5
 d = 5
+
+[expect.k]
+count = { "^Add " = 2 }

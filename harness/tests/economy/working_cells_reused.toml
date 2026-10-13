@@ -22,3 +22,6 @@ program = '''
 x = 7
 y = 34
 z = 41
+
+[expect.k]
+count = { "^Mult " = 2, "^Add " = 3 }
