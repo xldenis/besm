@@ -1,0 +1,24 @@
+# Working cells past 03FF.
+
+xfail = "II-PP-3 op 19 compares R_0* (1021), not R_f*: the fix (patches/proposed/P02) is held back because without working cells standard cell 0005 still holds 0 (nothing sets it to r = 11EF), so R̄ = [0005] - 11EF < 0, and the VM orders that negative R_f* above 03FF (equal exponents, sign bit set): 16 suite specs then stop in op 20. With P02 this spec passes."
+
+program = '''
+1. Variable Addresses
+
+(a) Block a (992 cells)
+
+<a_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+1, 2, 3, p
+
+4. Logical Scheme
+
+1 => a_0; (a_0 + 1) * (a_0 + 2) + (a_0 + 3) * (a_0 + 2) => p; stop
+'''
+
+[expect]
+compile_stop = "II-PP-3 op 20"

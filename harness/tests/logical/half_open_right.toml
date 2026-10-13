@@ -1,7 +1,5 @@
 # P with (2, 5].
 
-xfail = "pp-besm: SemiSegment ranges are not yet implemented in Lower.hs"
-
 program = '''
 1. Variable Addresses
 

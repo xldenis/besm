@@ -1,7 +1,5 @@
 # P with [3, 3] tests equality.
 
-xfail = "pp-besm: Segment ranges are not yet implemented in Lower.hs"
-
 program = '''
 1. Variable Addresses
 

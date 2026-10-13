@@ -1,0 +1,28 @@
+# Working cells ending at 03FF.
+
+
+xfail = "p: expected 18, got 12 (passes once III-PP-3 is in)"
+
+program = '''
+1. Variable Addresses
+
+(a) Block a (991 cells)
+
+<a_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+1, 2, 3, p
+
+4. Logical Scheme
+
+1 => a_0; (a_0 + 1) * (a_0 + 2) + (a_0 + 3) * (a_0 + 2) => p; stop
+'''
+
+[expect]
+run = "stopped"
+
+[expect.values]
+p = 18

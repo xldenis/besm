@@ -1,7 +1,5 @@
 # P with (5, ∞): only 6 is inside.
 
-xfail = "pp-besm crashes in BitLayout.hs:63 encoding logical operators"
-
 program = '''
 1. Variable Addresses
 

@@ -1,7 +1,5 @@
 # P with (-∞, 5]: 4 and 5 are inside, 6 is not.
 
-xfail = "pp-besm: LeftImproperSemiInterval ranges are not yet implemented in Lower.hs"
-
 program = '''
 1. Variable Addresses
 
