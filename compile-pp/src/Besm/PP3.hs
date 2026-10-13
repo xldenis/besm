@@ -1205,7 +1205,7 @@ pp3_3 = do
   -}
   operator 15 $ do
     bitAnd cellA secondAddr cellC
-    compWord cellC zero (op 17) (op 16) -- need a neq?
+    compWord cellC zero (op 16) (op 17)
 
   {-
   Op. 16 increases the second address of the instruction CCCC in the cell B by 1.
