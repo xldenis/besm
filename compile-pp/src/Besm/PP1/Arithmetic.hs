@@ -912,6 +912,7 @@ arithCoder = do
   operator 68 $ do
     tN' cellD cellC
     callRtc (op 73) (op 79)
+    chain (op 34)
 
   {-
 
