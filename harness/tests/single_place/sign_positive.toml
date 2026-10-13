@@ -1,7 +1,5 @@
 # sign x for positive x.
 
-xfail = "y: expected 1, got 0 (passes once III-PP-3 is in)"
-
 program = '''
 1. Variable Addresses
 

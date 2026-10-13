@@ -1,0 +1,25 @@
+# Sub-routine call written `0120/=0110`, return `0120\=`.
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+0, 1, 10, x
+
+4. Logical Scheme
+
+0 => x; 0120/=0110; x + 1 => x; 0120/=0110; stop; L0110 x + 10 => x; 0120\=
+'''
+
+[expect.values]
+x = 21
+
+[expect.k]
+count = { "^CCCC " = 2, "^AI 1295 " = 1 }

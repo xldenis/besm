@@ -1,0 +1,22 @@
+# Sub-routine call by CCCC with second address.
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+3. List of Constants and Variable Quantities
+
+0, 1, 10, x
+
+4. Logical Scheme
+
+0 => x; (CCCC, 0, 288, 272); x + 1 => x; (CCCC, 0, 288, 272); stop; L0110 x + 10 => x; L0120 (AI, 1295, 513, 513); (CCCC, 0, 0, 0)
+'''
+
+[expect.values]
+x = 21

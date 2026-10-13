@@ -1,0 +1,41 @@
+# Ma/Mb in a loop: copy a_i to b_i through MD-1.
+
+xfail = "compile: control stop, stopped at 936 (PP-1-2 op 121, I-PP-2 op 4, II-PP-2 op 13, III-PP-2 op 10, I-PP-3 op 31, II-PP-3 op 20, III-PP-3 op 10, IV-PP-3 op 18), n"
+
+program = '''
+1. Variable Addresses
+
+(a) Block a (3 cells)
+
+<a_i> = 1.i
+<a_0> = 0
+<a_1> = 1
+<a_2> = 2
+
+(b) Block b (3 cells)
+
+<b_i> = 1.i
+<b_0> = 0
+<b_1> = 1
+<b_2> = 2
+
+2. Parameters
+
+i : i_in = 0, i_fin = 3
+
+3. List of Constants and Variable Quantities
+
+0, 3, 4, 5, 6
+
+4. Logical Scheme
+
+4 => a_0; 5 => a_1; 6 => a_2; [i (Ma, 769, 256, a_i); (Mb, 0, 256, 0); (Ma, 257, 256, b_i); (Mb, 0, 256, 0)]; stop
+'''
+
+[expect.memory]
+"47" = 4.0
+"48" = 5.0
+"49" = 6.0
+
+[expect.k]
+count = { "^Ma 769 256 " = 1, "^Ma 257 256 " = 1, "^Mb 256$" = 2 }
