@@ -70,6 +70,7 @@ pp2_1 = do
   incrInstr <- global "incr-instruction" Cell
 
   local "S" Cell
+  gammaAddr <- local "ɣ-address" Cell -- address of the i_fin cell in A2
 
   -- Intermediate values used to build up instructions
 
@@ -278,10 +279,17 @@ pp2_1 = do
   and transfers them to block alpha.
   -}
   operator 13 $ do
+    shift ifin (left 22) ifin
+
     tN' zero gammaBuilder
     clcc gammaTransfer
 
     tN' gammaCounter cellT
+
+    shift cellT (left 11) gammaAddr
+    ai builtComp gammaAddr builtComp
+
+    callRtc (op 15) (op 32)
 
     cccc (Procedure "MP-2" (op 4))
   {-
