@@ -266,10 +266,12 @@ pp2_3 = do
     instruction, K_AI is the new address of the instruction AI and alpha is the
     number of the instruction in the block alpha.
     -}
+  local "0200" (Raw 0x200)
   operator 21 $ do
     bitAnd (var "current") thirdAddr temp3
     sub' temp3 (wm `offAddr` 3) temp
-    add' temp alphaDiff temp
+    add' temp alphaDiff temp -- Δ
+    ai temp (var "0200") temp -- a positive relative address is coded 0200 + Δ
     shift (var "current") (right 22) temp2
 
   {-
