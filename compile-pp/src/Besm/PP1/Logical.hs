@@ -641,7 +641,7 @@ pp1_1 = do
   Op. 10 adds 1 to the counter of concluding transfers.
   -}
   operator 10 $ do
-    add' unity counterTransfer counterTransfer
+    add unity counterTransfer counterTransfer
 
   {-
     Op. 11, using the counter of concluding transfers, ensures repitition of
