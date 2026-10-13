@@ -37,6 +37,8 @@ pp1_3 = do
   cellS <- local "S" Cell
   lowerBound <- extern "&completedOperator" -- unclear if this is correct
   upperBound <- local "upperBound" (Raw 0x3FF) -- wrong upper bound
+  -- partial program follows the "completed operator"
+  condUpperBound <- local "last cell of completed operator" (Addr Third (partialProgramme `offAddr` negate 1))
 
   local ",TN 116F _" (Template (TN thirdAddr zero UnNormalized))
   local ",TN buffer _" (Template (TN completedOperator zero UnNormalized))
@@ -166,8 +168,8 @@ pp1_3 = do
   -}
 
   operator 10 $ mdo
-    comp cellS lowerBound (op 17) upperComp
-    upperComp <- comp upperBound cellS (op 17) (op 11)
+    compMod cellS lowerBound (op 17) upperComp
+    upperComp <- compMod condUpperBound cellS (op 17) (op 11)
     return ()
   {-
   Op. 11 selects from the block of the completed operators the instruction with
