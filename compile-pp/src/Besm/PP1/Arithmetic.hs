@@ -351,10 +351,11 @@ arithCoder = do
 
     operator 21 $ mdo
       _ <- comp cellB xfd (op 24) alt
-      alt <- compWord cellB xff (op 24) op22
+      -- CE_n (FD) and <-_n (FE) take a parameter, sign (FF) doesn't
+      alt <- compWord cellB xff (op 22) (op 24)
       return ()
 
-    op22 <- operator 22 $ do
+    operator 22 $ do
       shift cellB (left 11) cellB
       clcc (op 2) -- woo subroutines!
       chain (op 24)
