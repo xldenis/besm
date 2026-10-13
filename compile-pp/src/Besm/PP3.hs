@@ -750,7 +750,8 @@ pp3_2 = do
   local "const_033A" (Raw 0x01000000FF) -- -2^0,000000FF
   -- 2^1,11111111: print flag
   local "const_033C" (Raw 0x0211111111)
-  local "const_033B" (Raw 0x34F)  
+  -- R_0
+  local "const_033B" (Raw $ unsafeFromBesmAddress "11EF")
 
   local "const_0339" Cell
   local "mBar" Cell -- as far as i can tell this is *never* used again (unless its copied as part of an Ma / Mb???)
