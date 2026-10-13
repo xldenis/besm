@@ -213,8 +213,8 @@ prettySchema (LogicalOperator var op ranges) =
   go (RightImproperInterval low) = parens $ prettyQuantity low <+> pretty "," <+> pretty "∞"
   go (RightImproperSemiInterval low) = pretty "[" <> prettyQuantity low <+> pretty "," <+> pretty "∞" <> pretty ")"
   go (Interval low up) = parens $ prettyQuantity low <+> pretty "," <+> prettyQuantity up
-  go (SemiInterval low up) = pretty "[" <> prettyQuantity low <+> pretty "," <+> prettyQuantity up <> pretty ")"
-  go (SemiSegment low up) = pretty "(" <> prettyQuantity low <+> pretty "," <+> prettyQuantity up <> pretty "]"
+  go (SemiInterval low up) = pretty "(" <> prettyQuantity low <+> pretty "," <+> prettyQuantity up <> pretty "]"
+  go (SemiSegment low up) = pretty "[" <> prettyQuantity low <+> pretty "," <+> prettyQuantity up <> pretty ")"
   go (Segment low up) = brackets $ prettyQuantity low <+> pretty "," <+> prettyQuantity up
 prettySchema (OpLabel op) = pretty "L" <> prettyOpSign op
 prettySchema (Print exp) = prettyExp exp <+> pretty ", => 0"

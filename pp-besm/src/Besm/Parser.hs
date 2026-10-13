@@ -282,8 +282,8 @@ logicalOperator = lexeme $ (*>) (char 'P') $ parens $ do
       ("(", Right a, Left "∞", ")") -> return $ RightImproperInterval a
       ("[", Right a, Left "∞", ")") -> return $ RightImproperSemiInterval a
       ("[", Right a, Right b, "]") -> return $ Segment a b
-      ("[", Right a, Right b, ")") -> return $ SemiInterval a b
-      ("(", Right a, Right b, "]") -> return $ SemiSegment a b
+      ("[", Right a, Right b, ")") -> return $ SemiSegment a b
+      ("(", Right a, Right b, "]") -> return $ SemiInterval a b
       ("(", Right a, Right b, ")") -> return $ Interval a b
 
 operatorNumber :: Parser OperatorSign
