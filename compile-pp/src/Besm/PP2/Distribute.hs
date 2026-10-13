@@ -176,6 +176,7 @@ pp2_3 = do
   operator 8 $ do
     sub' unnamed parenCode temp
     sub' temp alphaDiff temp
+    sub' temp one temp
 
     -- Encode as negative relative address for backward jump to loop start
     local "temp-value" (Raw $ unsafeFromBesmAddress "1200")
