@@ -1,0 +1,37 @@
+# Inner loop with j_in = 1 whose variable instructions also depend on i.
+
+xfail = "compile: expected stopped, got OutOfBounds / ,TN   1834      1564 (passes once IV-PP-3 is in)"
+
+program = '''
+1. Variable Addresses
+
+(a) Block a (6 cells)
+
+<a_ij> = 3.i + 1.j
+<a_0> = 0
+<a_1> = 1
+<a_2> = 2
+<a_3> = 3
+<a_4> = 4
+<a_5> = 5
+
+2. Parameters
+
+j : j_in = 1, j_fin = 3
+i : i_in = 0, i_fin = 2
+
+3. List of Constants and Variable Quantities
+
+0, 1, 2, 3, 4, 5, 10, 20, 30, s
+
+4. Logical Scheme
+
+1 => a_0; 2 => a_1; 3 => a_2; 10 => a_3; 20 => a_4; 30 => a_5; 0 => s; [i [j s + a_ij => s]]; stop
+'''
+
+[expect.values]
+s = 55
+
+[expect.k]
+count = { "^,Xa " = 2, "^,Add 1385 1 1$" = 1 }
+contains = ["^AI (\\d+) 2 \\1$"]

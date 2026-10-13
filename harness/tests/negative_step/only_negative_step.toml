@@ -1,0 +1,30 @@
+# Variable instruction depending on i only through a negative step.
+
+xfail = "compile: expected stopped, got OutOfBounds / ,TN   1832      1555 (passes once IV-PP-3 is in)"
+
+program = '''
+1. Variable Addresses
+
+(b) Block b (4 cells)
+
+<b_i> = -1.i + 3
+<b_0> = 0
+<b_1> = 1
+<b_2> = 2
+<b_3> = 3
+
+2. Parameters
+
+i : i_in = 0, i_fin = 4
+
+3. List of Constants and Variable Quantities
+
+0, 1, 2, 3, 4, s
+
+4. Logical Scheme
+
+1 => b_0; 2 => b_1; 3 => b_2; 4 => b_3; 0 => s; [i 2 * s + b_i => s]; stop
+'''
+
+[expect.values]
+s = 49

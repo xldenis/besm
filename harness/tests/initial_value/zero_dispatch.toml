@@ -1,0 +1,34 @@
+# Loop with i_in = 0.
+
+xfail = "compile: expected stopped, got VM crashed (exit 101): note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace (passes once IV-PP-3 is in)"
+
+program = '''
+1. Variable Addresses
+
+(a) Block a (4 cells)
+
+<a_i> = 1.i
+<a_0> = 0
+<a_1> = 1
+<a_2> = 2
+<a_3> = 3
+
+2. Parameters
+
+i : i_in = 0, i_fin = 4
+
+3. List of Constants and Variable Quantities
+
+0, 1, 2, 3, 4, s
+
+4. Logical Scheme
+
+1 => a_0; 2 => a_1; 3 => a_2; 4 => a_3; 0 => s; [i s + a_i => s]; stop
+'''
+
+[expect.values]
+s = 10
+
+[expect.k]
+contains = ["^TN 0 \\d+$", "^AI \\d+ 0 \\d+$"]
+excludes = ["^,Xa ", "^,Xb ", "^I "]

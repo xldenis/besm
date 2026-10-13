@@ -1,0 +1,43 @@
+# Two variable instructions restored after the inner loop.
+
+xfail = "compile: expected stopped, got VM crashed (exit 101): note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace (passes once IV-PP-3 is in)"
+
+program = '''
+1. Variable Addresses
+
+(a) Block a (4 cells)
+
+<a_ij> = 2.i + 1.j
+<a_0> = 0
+<a_1> = 1
+<a_2> = 2
+<a_3> = 3
+
+(b) Block b (4 cells)
+
+<b_ij> = 2.i + 1.j
+<b_0> = 0
+<b_1> = 1
+<b_2> = 2
+<b_3> = 3
+
+2. Parameters
+
+j : j_in = 0, j_fin = 2
+i : i_in = 0, i_fin = 2
+
+3. List of Constants and Variable Quantities
+
+0, 1, 2, 3, 4, 10, 20, 30, 40, s
+
+4. Logical Scheme
+
+1 => a_0; 2 => a_1; 3 => a_2; 4 => a_3; 10 => b_0; 20 => b_1; 30 => b_2; 40 => b_3; 0 => s;
+[i [j s + a_ij + b_ij => s]]; stop
+'''
+
+[expect.values]
+s = 110
+
+[expect.k]
+count = { "^I " = 1, "^,Add 1385 1 1$" = 1, "^,Xa " = 2 }
