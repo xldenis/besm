@@ -91,7 +91,7 @@ pp2_3 = do
   local "current" Cell
   local "k-trans-template-1" (Template (TN zero (var "current") UnNormalized))
   local "k-trans-template-2" (Template (TN (var "current") zero UnNormalized))
-  local "first and second mask" (Raw $ 0b11111111111 `B.shift` 22 B..|. 0b11111111111 `B.shift` 11)
+  local "first and second mask" (Raw $ (0x1F `B.shift` 33) B..|. (0b11111111111 `B.shift` 22) B..|. (0b11111111111 `B.shift` 11))
   -- local "< current firstaddr op 37" (Template (Comp (var "current") firstAddr (op 37) zero))
   -- current appears to be global because it is used in the Loop module op 14.
   -- local ",TN _ current" (Template (TN zero (var "current") UnNormalized))
@@ -152,9 +152,7 @@ pp2_3 = do
 
   operator 6 $ do
     shift betaCounter (left 22) (wm `offAddr` 4)
-    ------- v op 42 is a dummy operator
-    -- tN' (var "< current firstaddr op 37") (op 32)
-    tN' (op 42) (op 32)
+    tN' (var "< current 1167 op 37") (op 32)
     chain (op 7)
   {-
   Op. 7 transferring control to the sub-routine, sets the restoration
@@ -176,6 +174,7 @@ pp2_3 = do
   operator 8 $ do
     sub' unnamed parenCode temp
     sub' temp alphaDiff temp
+    sub' temp one temp
 
     -- Encode as negative relative address for backward jump to loop start
     local "temp-value" (Raw $ unsafeFromBesmAddress "1200")
@@ -205,9 +204,10 @@ pp2_3 = do
   Op. 12 prepares the sub-routine for transferring control instructions from the
   block beta for transfer to address-modification instructions.
   -}
+  local "< 1167 current op 37" (TemplateT (Comp firstAddr (var "current") (op 37) zero))
   operator 12 $ do
     sub' betaCounter betaInitial betaDiff
-    tN' (op 42) (op 32)
+    tN' (var "< 1167 current op 37") (op 32)
 
   {-
   Op. 13 transfers address-modification instructions to the programme, setting
@@ -264,10 +264,12 @@ pp2_3 = do
     instruction, K_AI is the new address of the instruction AI and alpha is the
     number of the instruction in the block alpha.
     -}
+  local "0200" (Raw 0x200)
   operator 21 $ do
     bitAnd (var "current") thirdAddr temp3
     sub' temp3 (wm `offAddr` 3) temp
-    add' temp alphaDiff temp
+    add' temp alphaDiff temp -- Δ
+    ai temp (var "0200") temp -- a positive relative address is coded 0200 + Δ
     shift (var "current") (right 22) temp2
 
   {-
@@ -283,7 +285,7 @@ pp2_3 = do
   operator 23 $ do
     shift temp (left 22) temp2
     ai temp temp2 temp -- should form _  Δ _ Δ
-    bitAnd (var "current") secondAddr temp3 -- ai _ A_2 _ printout uses addr 307 why?
+    bitAnd (var "current") (var "opcode and second mask") temp3
     chain (op 25)
 
   {-
@@ -331,7 +333,7 @@ pp2_3 = do
   exit from the sub-routine if beta_c = beta_0,
   -}
   operator 29 $ do
-    compMod betaCounter one (op 43) (op 30)
+    compMod betaDiff one (op 43) (op 30)
   {-
   Op. 30 forms the initial form of the instruction for transfer from block beta.
   -}
@@ -379,20 +381,24 @@ pp2_3 = do
     -}
   local "lkadjf" (Template (AI (Absolute 0x001) one (Absolute 0x01))) -- the real code uses (op 27) to do this, why?
   operator 34 $ do
-    compWord (var "lkadjf") (var "current") (op 36) (op 35)
+    compWord (var "lkadjf") (var "current") (op 35) (op 36)
   -- compMod _ (var "current") (op 36) (op 35)
   {-
   Op. 35 substitutes for the address of the variable instruction in instruction
   AI its relative address. The relative address Delta = - (K_AI - (K + alpha)),
   where the same notation is employed as in op. 21.
   -}
+  local "1200 _ 1200" (Raw $ (0x600 `B.shift` 22) B..|. 0x600)
+  local "opcode and second mask" (Raw $ (0x3F `B.shift` 33) B..|. (0x7FF `B.shift` 11))
   operator 35 $ do
-    bitAnd (var "current") thirdAddr temp
-    sub' (wm `offAddr` 3) temp temp
-    sub' temp betaDiff temp
+    bitAnd (var "current") thirdAddr temp -- K
+    sub' (wm `offAddr` 3) temp temp -- K_AI - K
+    sub' temp alphaDiff temp -- |Δ| = K_AI - (K + alpha)
     shift temp (left 22) temp2
-    ai temp temp2 temp
-    bitAnd (var "current") secondAddr temp2 -- this uses cell 3A7 why?
+    ai temp temp2 temp -- |Δ| in A1 and A3
+    ai temp (var "1200 _ 1200") temp -- Δ in A1 and A3
+    bitAnd (var "current") (var "opcode and second mask") temp2
+    ai temp2 temp (var "current") -- AI with relative addresses
     {-
     Op. 36 transfers the instruction from the standard cell to the programme.
     -}
@@ -403,12 +409,13 @@ pp2_3 = do
   -}
   operator 37 $ do
     ai (op 31) firstAddr (op 31)
+    sub' betaDiff one betaDiff
     chain (op 38)
   {-
   Op. 38 ensures reptition of operators 31 - 37 the necessary number of times.
   -}
   operator 38 $ mdo
-    compMod betaInitial betaCounter (op 31) (op 43)
+    compMod zero betaDiff (op 31) (op 43)
 
   -- 42 is a dummy operator number
   operator 43 $ do
@@ -435,8 +442,6 @@ pp2_3 = do
     sub' (wm `offAddr` 3) one (wm `offAddr` 3)
     jcc
 
-  -- dummy operator to get a terminator template variable
-  operator 42 $ do
-    comp (var "current") firstAddr (op 37) zero
+  local "< current 1167 op 37" (TemplateT (Comp (var "current") firstAddr (op 37) zero))
 
 -- Comp (var "current") firstAddr (op 37) zero)
