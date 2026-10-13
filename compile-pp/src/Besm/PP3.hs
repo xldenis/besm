@@ -792,12 +792,15 @@ pp3_2 = do
     sub' c1 vf (var "0001")
     -- P
     sub' (var "0001") one pBar
-    tN' pBar c0final
+    -- C₀* = P₀* + P̄
+    add' pBar counterTemplate c0final
     -- Cₓ - P₀ =C+P=Cₓ=Ko
     sub' cf vf k0final
 
     -- (C+P) -P = C
     sub' k0final pBar cBar
+    -- K₀* = P₀* + P̄ + C̄
+    add' k0final counterTemplate k0final
     -- K = Kₓ - K₀
     sub' kf k0 kBar
     -- γbar = γ_c - γ_0
