@@ -91,7 +91,7 @@ pp2_3 = do
   local "current" Cell
   local "k-trans-template-1" (Template (TN zero (var "current") UnNormalized))
   local "k-trans-template-2" (Template (TN (var "current") zero UnNormalized))
-  local "first and second mask" (Raw $ 0b11111111111 `B.shift` 22 B..|. 0b11111111111 `B.shift` 11)
+  local "first and second mask" (Raw $ (0x1F `B.shift` 33) B..|. (0b11111111111 `B.shift` 22) B..|. (0b11111111111 `B.shift` 11))
   -- local "< current firstaddr op 37" (Template (Comp (var "current") firstAddr (op 37) zero))
   -- current appears to be global because it is used in the Loop module op 14.
   -- local ",TN _ current" (Template (TN zero (var "current") UnNormalized))
@@ -287,7 +287,7 @@ pp2_3 = do
   operator 23 $ do
     shift temp (left 22) temp2
     ai temp temp2 temp -- should form _  Δ _ Δ
-    bitAnd (var "current") secondAddr temp3 -- ai _ A_2 _ printout uses addr 307 why?
+    bitAnd (var "current") (var "opcode and second mask") temp3
     chain (op 25)
 
   {-
