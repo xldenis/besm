@@ -93,6 +93,8 @@ data Constant a
     Raw Int
   | -- | Pointer to an address
     Addr AddrPos a
+  | -- | A number less an address: @RawMinusAddr n a@ stores the integer @n - a@
+    RawMinusAddr Int a
   | -- |
     --    Indicate this variable is meant to be a working cell. At layout time, all working cells
     --    will be grouped together (and may potentially even be optimized to reduce the total amount).
@@ -128,6 +130,7 @@ constantToCell (Addr pos i) = [bitVector . fromIntegral $ i `shift` offset pos]
   offset First = 22
   offset Second = 11
   offset Third = 0
+constantToCell (RawMinusAddr n a) = [bitVector . fromIntegral $ n - a]
 constantToCell (Template i) = [instToCell $ fmap fromIntegral i]
 constantToCell (TemplateT i) = termToCell $ fmap fromIntegral i
 constantToCell Cell = [bitVector 0]
