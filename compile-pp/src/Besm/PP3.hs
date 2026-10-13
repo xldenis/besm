@@ -756,7 +756,8 @@ pp3_2 = do
   local "mBar" Cell -- as far as i can tell this is *never* used again (unless its copied as part of an Ma / Mb???)
   local "const_03E7" Cell -- as far as i can tell this is never used again... highly sus 
 
-  cell_0005 <- local "cell_0005" Cell -- unclear who sets this (pp2)
+  -- standard cell 0005: code of the last engaged working cell
+  let cell_0005 = header `offAddr` (-2)
 
   -- 0334: ,TN 0010 03F0
   fetchTemplate <- local "fetchTemplate" (Template $ TN (var "programme") cell_03F0 UnNormalized)
@@ -1016,8 +1017,7 @@ pp3_2 = do
     -- ΔК = Кf - Кo (strange...)
     sub' k0final k0 deltaK
     -- inlined end to op 21
-    -- header value is off.. this should be 0005
-    tN' (header `offAddr` 5) (var "const_03E7")
+    tN' cell_0005 (var "const_03E7")
     -- Exit from program to MP-3
     cccc (Procedure "MP-3" (op 3))
 
