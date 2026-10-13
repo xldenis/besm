@@ -1781,7 +1781,7 @@ pp3_4 = do
   operator 22 $ do
     clcc decimalConvertSub_10a2
     tN' cell_03f2 cell_03f1
-    chain (op 22)
+    chain (op 23)
   {-
   Op. 23 verifies it if is necessary to print the constant (YES -- op. 24, NO -- op. 25).
   -}
