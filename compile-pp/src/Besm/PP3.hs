@@ -469,7 +469,7 @@ pp3_1 = do
 
   -}
   operator 31 $ do
-    -- todo
+    callRtc printSubroutine_03a4 printEntry_039c
     chain (op 32)
   {-
 
