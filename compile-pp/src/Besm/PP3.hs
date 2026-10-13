@@ -287,6 +287,8 @@ pp3_1 = do
 
   -}
   operator 13 $ do
+    ai (op 46) oneFirstAddr (op 46)
+    ai (op 47) one (op 47)
     comp (counterK) (counterKlast) (op 2) (op 14)
   {-
 
