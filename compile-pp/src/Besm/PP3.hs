@@ -1546,7 +1546,7 @@ pp3_4 = do
   let cf = header `offAddr` 3 -- C_f
   let k0 = header `offAddr` 4
   let kf = header `offAddr` 5 -- 000c
-  let gamma0 = header `offAddr` 7
+  let gamma0 = header `offAddr` 6
 
   extern "final-header" -- starts at 03EA
 
