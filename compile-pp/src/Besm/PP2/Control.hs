@@ -187,7 +187,7 @@ pp2_2 = mdo
   instruction.
   -}
   operator 16 $ do
-    ai cellB gammaCounter counter
+    ai cellB counterK counter
     ce' counter (Absolute 0x12) gammaBuilder
 
     chain (op 17)
