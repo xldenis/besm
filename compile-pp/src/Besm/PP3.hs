@@ -430,7 +430,7 @@ pp3_1 = do
   -}
   operator 27 $ do 
     clcc (op 46)
-    ai counterK unity counterK -- inferred
+    ai counterK one counterK
     chain (op 28)
 
   {-
