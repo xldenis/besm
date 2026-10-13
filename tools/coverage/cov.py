@@ -401,9 +401,10 @@ def load_specs(paths, include_skipped):
             name = os.path.splitext(os.path.relpath(f, base_root))[0]
             if "source" in data:
                 specs.append({"name": name, "pp": os.path.normpath(os.path.join(os.path.dirname(f), data["source"])),
-                              "inline": None, "xfail": data.get("xfail")})
+                              "inline": None, "xfail": data.get("xfail"), "control_panel": data.get("control_panel")})
             elif "program" in data:
-                specs.append({"name": name, "pp": None, "inline": data["program"], "xfail": data.get("xfail")})
+                specs.append({"name": name, "pp": None, "inline": data["program"], "xfail": data.get("xfail"),
+                              "control_panel": data.get("control_panel")})
     return specs
 
 
@@ -427,6 +428,8 @@ def run_spec(spec, args, rundir):
     cmd = [args.tracer, "--bootloader=" + img("boot.txt"), "--md0=" + img("mp1.txt"), "--md4=" + img("mp2.txt"),
            "--md3=" + img("mp3.txt"), "--md2=" + tape, "--start-address=1025", "trace", "--no-trace",
            "--max-steps=%d" % args.max_steps, "--coverage=" + covf]
+    if spec.get("control_panel") is not None:  # DS 1100, IV-PP-3's options (needs tracer with --control-panel)
+        cmd.append("--control-panel=" + spec["control_panel"])
     try:
         subprocess.run(cmd, capture_output=True, text=True, timeout=args.timeout)
     except subprocess.TimeoutExpired:
