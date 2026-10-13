@@ -739,13 +739,14 @@ arithCoder = do
   Operaotrs 55-68 function if in cell B there is locatred the code of a single
   or multiple close-parentheses.
 
-  Op. 55 sends to counter B_2 the ocntents of coutner B_1 preparing "shifting
+  Op. 55 sends to counter B_2 the contents of counter B_1 preparing "shifting
   backwards" over the partial programme.
 
   -}
 
   operator 55 $ do
-    tN' counterB2 counterB1
+    --  B_2 := B_1 + 1 add +1 so it starts with the last cell of the partial programme
+    ai counterB1 oneFirstAddr counterB2
 
     chain (op 56)
 
