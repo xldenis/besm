@@ -1424,10 +1424,7 @@ pp3_3 = do
   Op. 36 obtains the initial value of the variable address Y = m_sigma + delta, where m_sigma is equal to m_1 or m_f.
   -}
   operator 36 $ do
-    -- -- Delta
-    -- bitAnd cellA thirdAddr cellC
-    -- -- ???? not correct
-    -- ai cellZ cellC cellC
+    add' cellZ cellX cellC
     jcc
 
   {-
