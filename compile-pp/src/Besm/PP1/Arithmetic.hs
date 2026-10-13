@@ -78,7 +78,7 @@ arithCoder = do
 
   let four' = Unknown "4"
 
-  let x1c = Unknown "0x1C"
+  let xc = Unknown "0xc"
 
   let fromAddr = unsafeFromBesmAddress
   let builder = Unknown "scratch-cell-1"
@@ -133,7 +133,7 @@ arithCoder = do
   local "0xd" (Raw 0x0d)
   local "0xf0" (Raw 0xf0)
   local "0xb" (Raw 0x0b)
-  local "0x1C" (Raw 0x1C)
+  local "0xc" (Raw 0x0c) -- code of the cube symbol (op 15)
   local "0xfd" (Raw 0xfd)
   local "0xff" (Raw 0xff)
   local "0x800000" (Raw 0)
@@ -299,7 +299,7 @@ arithCoder = do
   -- insert the quantity from c into both args
   operator 14 $ clcc (op 106)
 
-  operator 15 $ comp cellB x1c (op 16) (op 18)
+  operator 15 $ comp cellB xc (op 18) (op 16)
 
   {-
     Op. 16 additionally forms the instruction for obtaining the cube, which
