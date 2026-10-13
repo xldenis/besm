@@ -26,8 +26,8 @@ at any point within the operator.
 -}
 
 pp1_3 = do
-  completedOperator <- extern "arith-buffer"
-  let partialProgramme = Unknown "arith-buffer" `offAddr` 208
+  completedOperator <- extern "completed-operator"
+  let partialProgramme = Unknown "completed-operator" `offAddr` 208
   let beta0 = partialProgramme `offAddr` negate 1 -- β₀
   let beta = partialProgramme -- Unknown "β₁, .., β₁₆"
   extern "K"
@@ -36,7 +36,10 @@ pp1_3 = do
   let working = cellA1 -- Unknown "econ-current-cell"
   cellS <- local "S" Cell
   lowerBound <- extern "&completedOperator" -- unclear if this is correct
-  upperBound <- local "upperBound" (Raw 0x3FF) -- wrong upper bound
+  trueLowerBound <- local "r + 1" (Raw $ unsafeFromBesmAddress "11F0")
+  trueUpperBound <- local "r + 16" (Raw $ unsafeFromBesmAddress "11FF")
+  -- partial program follows the "completed operator"
+  condUpperBound <- local "last cell of completed operator" (Addr Third (partialProgramme `offAddr` negate 1))
 
   local ",TN 116F _" (Template (TN thirdAddr zero UnNormalized))
   local ",TN buffer _" (Template (TN completedOperator zero UnNormalized))
@@ -49,7 +52,7 @@ pp1_3 = do
   local "end-of-arith-op" (Raw 0)
   let endOfOperator = Unknown "end-of-arith-op"
 
-  local "0005" (Raw 0)
+  extern "programme header table"
   local "k'" (Raw 0)
   local "recall-arg" (Raw 0)
   local "working-code" (Raw 0)
@@ -113,23 +116,22 @@ pp1_3 = do
 
   NOTES
 
-  Objective is to check if its a 'working cell' or a constant value
-  so we need it to be in the range 0x100 - 0x3f0
-
-  This means betas _need_ to be laid out after the completed operator block.
-
-  Conditional codes are values in the range of the "buffer" used by PP-1.
+  The third address holds a quantity code, a DS code, zero (result not yet given a working
+  cell) or a true code r + i assigned by op. 16 when a later instruction used the result.
   -}
   operator 5 $ mdo
-    compMod workingCode lowerBound (op 9) c -- this actually tests if we have a quantity
-    c <- block $ compMod upperBound workingCode (op 9) (op 6) -- tests if we are in the range of betas
+    compMod workingCode trueLowerBound (op 9) c
+    c <- block $ compMod trueUpperBound workingCode (op 9) (op 6)
     return ()
   {-
   Op. 6 clears the corresponding cell βᵢ
   -}
 
   operator 6 $ mdo
-    ce' workingCode (Absolute 0xC) clear
+    -- constructs β_u = 11F0 + (u−1) - (11F0 − β₁) = β₁ + u − 1 =  β_u
+    sub' workingCode (Unknown "r") cellS
+    -- construct a TN 0 β_i in `clear`
+    ce' cellS (Absolute 0xC) clear
     clear <- empty
     return ()
   {-
@@ -137,9 +139,9 @@ pp1_3 = do
   code of the last engaged working cell is stored. If r + i exceeds the contents
   of cell 0005, op. 8 functions.
   -}
-  let u0005 = Unknown "0005"
+  let u0005 = Unknown "programme header table" `offAddr` 4
   operator 7 $ do
-    comp workingCode u0005 (op 9) (op 8)
+    compMod workingCode u0005 (op 9) (op 8)
   {-
   Op. 8 transfers r + i to cell 0005.
   -}
@@ -163,8 +165,8 @@ pp1_3 = do
   -}
 
   operator 10 $ mdo
-    comp cellS lowerBound (op 17) upperComp
-    upperComp <- comp upperBound cellS (op 17) (op 11)
+    compMod cellS lowerBound (op 17) upperComp
+    upperComp <- compMod condUpperBound cellS (op 17) (op 11)
     return ()
   {-
   Op. 11 selects from the block of the completed operators the instruction with
