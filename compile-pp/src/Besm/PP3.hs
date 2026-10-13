@@ -1534,8 +1534,9 @@ pp3_4 = do
   cell_0004 <- local "cell_0004" Cell
   cell_0002 <- local "cell_0002" Cell
 
-
-  cell_0006 <- local "cell_0006" Cell -- possible something carried over from PP-2?
+  -- PP2 writes γ_f here
+  -- todo: avoid relying on un-allocated memory
+  let cell_0006 = header `offAddr` (-1)
 
   const_0305 <- local "const_0305" (Raw 0x3)
   const_03ff <- local "const_03ff" Cell -- appears to have 0xb <- 22??
