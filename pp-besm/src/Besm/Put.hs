@@ -106,14 +106,15 @@ programmeSummaryTable olen vlen clen plen klen gammalen alphalen betalen =
   , buildInstruction zero zero zero (bitVector' $ lastVAddr + plen + clen) -- last of C
   , buildInstruction zero zero zero (bitVector' $ lastVAddr + plen + clen) -- first of K - 1
   , buildInstruction zero zero zero (bitVector' $ lastVAddr + plen + clen + klen)
-  , buildInstruction zero zero zero (bitVector' $ 0x2FF - (gammalen + alphalen + betalen) - 1)
-  , buildInstruction zero zero zero (bitVector' $ 0x2FF - (alphalen + betalen) - 1)
+  , buildInstruction zero zero zero (bitVector' gamma0)
+  , buildInstruction zero zero zero (bitVector' $ gamma0 + gammalen)
   , buildInstruction zero zero zero (bitVector' $ 0x2FF - betalen - 1)
   ]
  where
   zero :: KnownNat n => BV n
   zero = BV.zero knownNat
   lastVAddr = 0x0010 + vlen - 1
+  gamma0 = 0x019F
 
 {-
   """
