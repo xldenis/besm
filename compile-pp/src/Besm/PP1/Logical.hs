@@ -147,7 +147,7 @@ pp1_1 = do
   -}
 
   operator 4 $ do
-    compWord zero cellB (op 12) (op 5)
+    comp zero cellB (op 12) (op 5)
 
   {-
     We shall term a comparison containing "x" in the first address a direct
