@@ -422,7 +422,9 @@ pp3_1 = do
 
   -}
   operator 26 $ do
-    ai k0 one (var "trueAddresses") -- "K_1*" is somewhere in the header
+    -- K0* = C_f - V_f, K1* = K0* + 1
+    sub' (header `offAddr` 3) (header `offAddr` 1) (var "trueAddresses")
+    ai (var "trueAddresses") one (var "trueAddresses")
     tN' k0 counterK
     chain (op 27)
   {-
