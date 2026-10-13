@@ -1,0 +1,26 @@
+# i_in given by a variable quantity.
+
+xfail = "s: expected 3, got 0 (passes once I-PP-3 is in)"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+i : i_in = m, i_fin = 5
+
+3. List of Constants and Variable Quantities
+
+0, 1, 2, 5, m, s
+
+4. Logical Scheme
+
+2 => m; 0 => s; [i s + 1 => s]; stop
+'''
+
+[expect.values]
+s = 3

@@ -1,0 +1,29 @@
+# j_in depending on the outer parameters i and m.
+
+xfail = "run: expected stopped, got OutOfBounds / TN    1520        29 (passes once I-PP-3 is in)"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+j : j_in = 2.i, j_fin = 9
+i : i_in = 0, i_fin = 3
+m : m_in = 0, m_fin = 2
+
+3. List of Constants and Variable Quantities
+
+0, 1, 2, 3, 9, c, s
+
+4. Logical Scheme
+
+0 => c; 0 => s; [m [i [j c + 1 => c; s + j => s]]]; stop
+'''
+
+[expect.values]
+c = 42
+s = 202

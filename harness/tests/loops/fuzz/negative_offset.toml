@@ -1,0 +1,28 @@
+# Variable address with offset -1.
+
+xfail = "VM Comp: III-PP-3 op 34 `Comp 0 line` with the line's sign bit set takes op 36 for an address coded from the end (see variable_addresses/shift_from_end)"
+
+program = '''
+1. Variable Addresses
+
+(u) Block u (4 cells)
+
+<u_k> = 1.k + -1
+
+2. Parameters
+
+k : k_in = 1, k_fin = 2
+
+3. List of Constants and Variable Quantities
+
+0, 1, 2
+
+4. Logical Scheme
+
+[k 1 => u_k;] stop
+'''
+
+[expect.values]
+
+[expect.blocks]
+u = [1, 0, 0, 0]

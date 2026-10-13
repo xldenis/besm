@@ -1,0 +1,26 @@
+# Both bounds variable.
+
+xfail = "s: expected 9, got 0 (passes once I-PP-3 is in)"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+i : i_in = m, i_fin = n
+
+3. List of Constants and Variable Quantities
+
+0, 2, 5, m, n, s
+
+4. Logical Scheme
+
+2 => m; 5 => n; 0 => s; [i s + i => s]; stop
+'''
+
+[expect.values]
+s = 9

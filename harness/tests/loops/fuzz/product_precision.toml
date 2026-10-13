@@ -1,0 +1,28 @@
+# Product of a large and a small quantity.
+
+xfail = "VM gap: Mult equalizes exponents first (float.rs mul_unnormalized) and loses low-order places: 180221 * 4 = 720880"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+m : m_in = 4, m_fin = 6
+l : l_in = 4, l_fin = 1
+k : k_in = 0, k_fin = 4
+
+3. List of Constants and Variable Quantities
+
+0, 1, 4, 6, 8, f
+
+4. Logical Scheme
+
+[k [l [m f + 8 => f; 1 + f * l => f;]]] stop
+'''
+
+[expect.values]
+f = 720885

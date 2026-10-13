@@ -1,0 +1,26 @@
+# Characteristic loop with ,<.
+
+xfail = "I-PP-2 op 9 takes a characteristic loop for an exponent (θ) > 0 of the line in block P; θ = 34 (,<) has the comma bit, i.e. a negative exponent, so the line is programmed as an ordinary loop (`< i s`, one repetition). The draft (8_422 op 9) tests the sign of the line instead; the coding of θ is the frontend's, not sourced"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+i : i_in = 0, s ,< t
+
+3. List of Constants and Variable Quantities
+
+0, 1, 4, s, t
+
+4. Logical Scheme
+
+0 => s; 4 => t; [i s + 1 => s]; stop
+'''
+
+[expect.values]
+s = 4

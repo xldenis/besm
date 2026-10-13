@@ -1,0 +1,26 @@
+# Characteristic loop using its parameter in the body.
+
+xfail = "run: expected stopped, got step limit reached at address 10 after 2000000 steps (passes once I-PP-3 is in)"
+
+program = '''
+1. Variable Addresses
+
+(w) Block w (1 cells)
+
+<w_0> = 0
+
+2. Parameters
+
+i : i_in = 0, s < t
+
+3. List of Constants and Variable Quantities
+
+0, 5, s, t
+
+4. Logical Scheme
+
+0 => s; 5 => t; [i s + i => s]; stop
+'''
+
+[expect.values]
+s = 6
