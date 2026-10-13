@@ -383,7 +383,7 @@ pp2_3 = do
     -}
   local "lkadjf" (Template (AI (Absolute 0x001) one (Absolute 0x01))) -- the real code uses (op 27) to do this, why?
   operator 34 $ do
-    compWord (var "lkadjf") (var "current") (op 36) (op 35)
+    compWord (var "lkadjf") (var "current") (op 35) (op 36)
   -- compMod _ (var "current") (op 36) (op 35)
   {-
   Op. 35 substitutes for the address of the variable instruction in instruction
