@@ -1060,6 +1060,7 @@ pp3_3 = do
   local "0x12"   (Raw 0x12)
   local "0xF"    (Raw 0xF)
   local "0x3ff"  (Raw 0x3ff)
+  local "all-but-third" (Raw $ 0b11_1111 `B.shift` 33 B..|. 0b1_11_1111_1111 `B.shift` 22 B..|. 0b1_11_1111_1111 `B.shift` 11)
 
   local ",P template" (Template $ TN zero zero UnNormalized)
 
@@ -1119,7 +1120,10 @@ pp3_3 = do
   operator 4 $ mdo
     -- Ma = 22, Mb = 23
     comp rawExp (var "22") (op 5) next
-    next <- comp (var "23") rawExp (op 5) (op 11)
+    next <- comp (var "23") rawExp (op 5) mamb
+    mamb <- block $ do
+      bitAnd cellA (var "all-but-third") cellB
+      chain (op 11)
     pure ()
 
   {-
