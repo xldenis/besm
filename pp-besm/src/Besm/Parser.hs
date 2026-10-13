@@ -279,8 +279,8 @@ logicalOperator = lexeme $ (*>) (char 'P') $ parens $ do
       ("(", Left "-∞", Right a, ")") -> return $ LeftImproperInterval a
       ("(", Left "-∞", Right a, "]") -> return $ LeftImproperSemiInterval a
       (_, _, Left "∞", "]") -> fail "Can't have a right-inclusive interval with ∞"
-      ("[", Right a, Left "∞", ")") -> return $ RightImproperInterval a
-      ("(", Right a, Left "∞", ")") -> return $ RightImproperSemiInterval a
+      ("(", Right a, Left "∞", ")") -> return $ RightImproperInterval a
+      ("[", Right a, Left "∞", ")") -> return $ RightImproperSemiInterval a
       ("[", Right a, Right b, "]") -> return $ Segment a b
       ("[", Right a, Right b, ")") -> return $ SemiInterval a b
       ("(", Right a, Right b, "]") -> return $ SemiSegment a b
