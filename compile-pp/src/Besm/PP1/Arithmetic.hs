@@ -287,12 +287,13 @@ arithCoder = do
 
   -}
   let multTemplate = Unknown "mult template"
+  let formedCell = Unknown "transfer cell"
 
   operator 13 $ do
     shift cellC (left 11) cellC
     shift cellC (left 11) cellD
     ai cellC cellD cellD
-    ce' cellD (Absolute 3) cellC
+    ce' cellD (Absolute 3) formedCell
 
     chain (op 14)
   -- insert the quantity from c into both args
@@ -307,7 +308,7 @@ arithCoder = do
   -}
 
   operator 16 $ do
-    ce' cellD (Absolute 3) cellC
+    ce' cellD (Absolute 3) formedCell
     chain (op 17)
   -- insert previous cell reference and quantity as args
   operator 17 $ clcc (op 106) >> chain (op 18)
