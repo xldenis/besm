@@ -749,7 +749,8 @@ pp3_2 = do
   local "const_0337" (Val 31)  -- Value 31 for comparison (2^5,F8)
   local "0x3FF" (Raw 0x03FF)  -- Value 03F0 for comparison
   local "const_033A" (Raw 0x01000000FF) -- -2^0,000000FF
-  local "const_033C" (Raw 0x033C)  -- Old RPD end (2^1,11111111)???
+  -- 2^1,11111111: print flag
+  local "const_033C" (Raw 0x0211111111)
   local "const_033B" (Raw 0x34F)  
 
   local "const_0339" Cell
