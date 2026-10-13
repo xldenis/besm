@@ -297,7 +297,7 @@ arithCoder = do
 
     chain (op 14)
   -- insert the quantity from c into both args
-  operator 14 $ clcc (op 106)
+  operator 14 $ callRtc (op 106) (op 122) >> chain (op 15)
 
   operator 15 $ comp cellB xc (op 18) (op 16)
 
@@ -311,7 +311,7 @@ arithCoder = do
     ce' cellD (Absolute 3) formedCell
     chain (op 17)
   -- insert previous cell reference and quantity as args
-  operator 17 $ clcc (op 106) >> chain (op 18)
+  operator 17 $ callRtc (op 106) (op 122) >> chain (op 18)
   {-
     Op. 18 transfers the additional code to the working cell with the result
     of the programmed operation to cell c.
