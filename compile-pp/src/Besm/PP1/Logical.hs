@@ -219,14 +219,10 @@ pp1_1 = do
   Therefore we need to check 4 <= y <= 8
   -}
 
-  operator 14 $ mdo
-    comp cellY four (op 15) template -- if Y < 4 then next else apply template
-    template <- block $ do
-      ce' cellB (Absolute 0x14) alpha1
+  operator 14 $ do
+    ce' cellB (Absolute 0x14) alpha1
 
-      chain (op 15)
-
-    return ()
+    chain (op 15)
   {-
   Op. 15 for y = 8 transfers control to op. 19, forming for this case the
   output inverse comparison.
@@ -239,7 +235,7 @@ pp1_1 = do
   -}
 
   operator 15 $ do
-    comp cellY eight (op 16) (op 19) -- if y < 8 then (op 19) else (op 16)
+    comp four cellY (op 19) (op 16)
 
   {-
 
