@@ -407,12 +407,13 @@ pp2_3 = do
   -}
   operator 37 $ do
     ai (op 31) firstAddr (op 31)
+    sub' betaDiff one betaDiff
     chain (op 38)
   {-
   Op. 38 ensures reptition of operators 31 - 37 the necessary number of times.
   -}
   operator 38 $ mdo
-    compMod betaInitial betaCounter (op 31) (op 43)
+    compMod zero betaDiff (op 31) (op 43)
 
   -- 42 is a dummy operator number
   operator 43 $ do
