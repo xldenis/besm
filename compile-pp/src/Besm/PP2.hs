@@ -198,7 +198,7 @@ mp2 = do
   let shiftI = op 9 `offAddr` 1
   let selectI = op 9
 
-  local "shift-back" (Template (Shift cellL (left 22) cellL))
+  local "shift-back" (Template (ShiftAll cellL (left 22) cellL))
 
   operator 6 $ do
     tN' zero cellP
@@ -208,7 +208,7 @@ mp2 = do
     tN' selectTemplate selectI
     tN' shiftTemplate shiftI
 
-    tN' (var "shift-back") (op 16 `offAddr` 2)
+    tN' (var "shift-back") (op 16 `offAddr` 3)
 
     chain (op 7)
   {-
@@ -403,7 +403,7 @@ mp2 = do
 
     -- Reset/adjust inner loop selectors
     ai (op 12) oneSndAddr (op 12)
-    sub' (op 16 `offAddr` 2) (var "shift-back-change") (op 16 `offAddr` 2)
+    sub' (op 16 `offAddr` 3) (var "shift-back-change") (op 16 `offAddr` 3)
     sub' (op 12 `offAddr` 1) (var "shift-back-change") (op 12 `offAddr` 1)
 
     chain (op 23)
