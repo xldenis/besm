@@ -321,8 +321,8 @@ lowerSchema (S.NS op a b c) = [NS op a b c]
 -- ; is a purely syntactic construct that is parsed solely for prettyprinting purposes
 lowerSchema S.Semicolon = []
 lowerSchema (S.CCCC v) = [NS NS.CCCC (S.Abs 0) (S.Abs 0) (S.Abs $ S.fromOperatorSign v)]
-lowerSchema (S.CCCC2 w v) = [NS NS.CCCC (S.Abs 0) (S.Abs $ S.fromOperatorSign v) (S.Abs $ S.fromOperatorSign v)]
-lowerSchema (S.RTC v) = [NS NS.AI (S.Abs 0x50F) (S.Abs 0) (S.Abs $ S.fromOperatorSign v), Empty] -- 0x50F is DS 110F
+lowerSchema (S.CCCC2 w v) = [NS NS.CCCC (S.Abs 0) (S.Abs $ S.fromOperatorSign w) (S.Abs $ S.fromOperatorSign v)]
+lowerSchema (S.RTC w) = [OperatorSign (lowerOpSign w), NS NS.AI (S.Abs 0x50F) (S.Abs 0x201) (S.Abs 0x201), Empty] -- 0x50F is DS 110F
 lowerSchema (S.CLCC v) = [NS NS.CLCC (S.Abs 0) (S.Abs 0) (S.Abs $ S.fromOperatorSign v)]
 lowerSchema S.JCC = [NS NS.JCC (S.Abs 0) (S.Abs 0) (S.Abs 0)]
 
