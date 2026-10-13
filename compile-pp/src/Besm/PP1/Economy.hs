@@ -36,7 +36,8 @@ pp1_3 = do
   let working = cellA1 -- Unknown "econ-current-cell"
   cellS <- local "S" Cell
   lowerBound <- extern "&completedOperator" -- unclear if this is correct
-  upperBound <- local "upperBound" (Raw 0x3FF) -- wrong upper bound
+  trueLowerBound <- local "r + 1" (Raw $ unsafeFromBesmAddress "11F0")
+  trueUpperBound <- local "r + 16" (Raw $ unsafeFromBesmAddress "11FF")
   -- partial program follows the "completed operator"
   condUpperBound <- local "last cell of completed operator" (Addr Third (partialProgramme `offAddr` negate 1))
 
@@ -115,16 +116,12 @@ pp1_3 = do
 
   NOTES
 
-  Objective is to check if its a 'working cell' or a constant value
-  so we need it to be in the range 0x100 - 0x3f0
-
-  This means betas _need_ to be laid out after the completed operator block.
-
-  Conditional codes are values in the range of the "buffer" used by PP-1.
+  The third address holds a quantity code, a DS code, zero (result not yet given a working
+  cell) or a true code r + i assigned by op. 16 when a later instruction used the result.
   -}
   operator 5 $ mdo
-    compMod workingCode lowerBound (op 9) c -- this actually tests if we have a quantity
-    c <- block $ compMod upperBound workingCode (op 9) (op 6) -- tests if we are in the range of betas
+    compMod workingCode trueLowerBound (op 9) c
+    c <- block $ compMod trueUpperBound workingCode (op 9) (op 6)
     return ()
   {-
   Op. 6 clears the corresponding cell βᵢ
