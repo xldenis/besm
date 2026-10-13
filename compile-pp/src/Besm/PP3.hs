@@ -578,12 +578,10 @@ pp3_1 = do
     shift' delta (left 22) delta
     shift delta (right 22) delta
     add' counterK delta target
-    comp counterK target forward backward
+    shift counterK (left 22) start
+    comp counterK target common backward
     backward <- block $ do
       shift target (left 22) start
-      chain common
-    forward <- block $ do
-      shift counterK (left 22) start
       chain common
     common <- block $ do
       ai (var "transferTemplate") start (op 41)
