@@ -1545,7 +1545,7 @@ arithCoder = do
   -}
 
   operator 121 $ do
-    let temp1 = Unknown "scratch-cell-1"
+    let temp1 = Unknown "scratch-cell-3"
     let temp2 = Unknown "scratch-cell-2"
 
     bitAnd builder firstAddr temp1
