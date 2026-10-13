@@ -307,7 +307,7 @@ pp2_2 = mdo
   on this, transferring to cell V a number different from zero.
   -}
   operator 32 $ do
-    tN one cellB
+    tN one cellV
     tN' normInstr gammaBuilder
 
   operator 33 $ do
