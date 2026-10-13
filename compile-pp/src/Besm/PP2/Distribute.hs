@@ -206,9 +206,10 @@ pp2_3 = do
   Op. 12 prepares the sub-routine for transferring control instructions from the
   block beta for transfer to address-modification instructions.
   -}
+  local "< 1167 current op 37" (TemplateT (Comp firstAddr (var "current") (op 37) zero))
   operator 12 $ do
     sub' betaCounter betaInitial betaDiff
-    tN' (op 42) (op 32)
+    tN' (var "< 1167 current op 37") (op 32)
 
   {-
   Op. 13 transfers address-modification instructions to the programme, setting
