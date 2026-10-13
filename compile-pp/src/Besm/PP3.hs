@@ -828,8 +828,8 @@ pp3_2 = do
     will be printed information on the storage blocks.
   -}
   operator 2 $ do
-    -- ΔС = -Пₖ
-    tMin' vf deltaC
+    -- ΔC = P₀* - V_f
+    sub' counterTemplate vf deltaC
     -- ΔС with order 31
     addE' deltaC (op 9) (var "const_0339")
     -- Loading fetch command from array П
@@ -1553,6 +1553,8 @@ pp3_4 = do
 
   -- todo: where is this written
   p0 <- local "P0" Cell          -- 0x3E8
+  -- P₀*, the cell before block P
+  const_000F <- local "const_000F" (Raw 0xF)
   pBar <- extern "Pbar"  -- 03E1
   cBar <- extern "Cbar"  -- 03E2
   let c0final = var "final-header"             -- 03E9
@@ -1567,8 +1569,7 @@ pp3_4 = do
   Op. 1 carries out the prepatory instructions.
   -}
   operator 1 $ do
-    tN' zero p0
-    tN' pBar c0final
+    tN' const_000F p0
     tN' transferCounter cell_0004
     chain (op 2)
 
