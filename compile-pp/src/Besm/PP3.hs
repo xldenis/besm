@@ -137,8 +137,6 @@ pp3_1 = do
   fetchK <- local "fetchK" Cell
   let finalK = counterKlast
 
-  maTemplate <- global "maTemplate" (Template (Ma zero zero zero))
-  mbTemplate <- global "mbTemplate" (Template (Mb zero))
   -- op codes of Ma and Mb
   maCode <- local "Ma code" (Val 0x16)
   mbCode <- local "Mb code" (Val 0x17)
@@ -319,8 +317,9 @@ pp3_1 = do
 
   -}
   operator 16 $ mdo 
-    comp currentInstr mbTemplate (op 17) next
-    next <- comp currentInstr maTemplate (op 22) (op 17)
+    tExp currentInstr cellC
+    comp cellC maCode (op 17) next
+    next <- comp mbCode cellC (op 17) (op 22)
     pure ()
   {-
 
