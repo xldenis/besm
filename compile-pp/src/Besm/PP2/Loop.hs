@@ -468,7 +468,7 @@ pp2_1 = do
   and sets it in cell S.
   -}
   operator 26 $ do
-    ai j k cellS
+    ai j' k cellS
     ce' cellS (Absolute 1) cellS
 
     chain (op 22)
