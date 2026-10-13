@@ -562,7 +562,7 @@ pp3_1 = do
   operator 39 $ mdo
     comp cellA (var "0200") exit cont
     cont <- comp cellA (var "1000") (op 40) cont2
-    cont2 <- comp (var "1200") cellA (op 40) exit
+    cont2 <- comp cellA (var "1200") exit (op 40)
     exit <- jcc 
     pure ()
   {-
