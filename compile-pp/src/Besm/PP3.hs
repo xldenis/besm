@@ -302,6 +302,9 @@ pp3_1 = do
 
   -}
   operator 14 $ do
+    -- reset the selection and transfer instructions to K0 + 1
+    ai selTemplate k0A1 (op 46)
+    ai transTemplate k0 (op 47)
     tN' k0 counterK 
     chain (op 15)
   {-
