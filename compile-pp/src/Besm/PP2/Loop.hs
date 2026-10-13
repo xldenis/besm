@@ -526,7 +526,7 @@ pp2_1 = do
     ai template1 alphaBuilder alphaBuilder -- x _ _ 0001
     clcc alphaTransfer
 
-    ai template2 a cellS -- + 0001 _ _
+    ai template2 k cellS -- + 0001 _ _
     chain (op 22)
 
   {-
