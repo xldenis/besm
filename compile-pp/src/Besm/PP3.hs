@@ -990,7 +990,9 @@ pp3_2 = do
     -- R_0* = M_1^(l+1)* - 1 and M̄ = R_0* - M_0*
     sub' m1 one r0final
     sub' r0final m0final (var "mBar")
-    sub' r0final cell_0005 rffinal
+    -- R̄ = [0005] - r and R_f* = R_0* + R̄
+    sub' cell_0005 (var "const_033B") (var "const_03E7")
+    add' r0final (var "const_03E7") rffinal
     chain (op 19)
 
   {-
@@ -1017,7 +1019,6 @@ pp3_2 = do
     -- ΔК = Кf - Кo (strange...)
     sub' k0final k0 deltaK
     -- inlined end to op 21
-    tN' cell_0005 (var "const_03E7")
     -- Exit from program to MP-3
     cccc (Procedure "MP-3" (op 3))
 
