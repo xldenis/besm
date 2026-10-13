@@ -313,7 +313,7 @@ pp2_2 = mdo
   operator 33 $ do
     clcc betaTransfer
 
-  local "add-template" (Template (Add (Absolute 0x1169) (Absolute 1) (Absolute 1) UnNormalized))
+  local "add-template" (Template (Add negAddrModifConstant (Absolute 1) (Absolute 1) UnNormalized))
   operator 34 $ do
     tN' (var "add-template") gammaBuilder
 
