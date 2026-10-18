@@ -40,7 +40,7 @@ gammaTransfer = Procedure "MP-2" (op 39)
 header = Unknown "programme header table" `offAddr` 6 -- This should be cell 7
 
 gammaInitial = header `offAddr` 6
-gammaTransInit = Unknown "ɣ-trans-initial"
+gammaTransInit = Unknown "trans-initial"
 betaInitial = header `offAddr` 8
 alphaInitial = header `offAddr` 7
 
@@ -82,10 +82,7 @@ mp2 = do
   global "V" Cell
   global "U" Cell
 
-  -- these should all be merged together
-  global "ɣ-trans-initial" (Template (TN (var "builder") (Absolute 1) UnNormalized))
-  global "β-trans-initial" (Template (TN (var "builder") (Absolute 1) UnNormalized))
-  global "α-trans-initial" (Template (TN (var "builder") (Absolute 1) UnNormalized))
+  global "trans-initial" (Template (TN (var "builder") (Absolute 1) UnNormalized))
 
   -- same
   global "builder" (Raw 0)

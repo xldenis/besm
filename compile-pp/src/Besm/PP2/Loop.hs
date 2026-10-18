@@ -28,7 +28,7 @@ betaInitial = header `offAddr` 8
 alphaInitial = header `offAddr` 7
 gammaInitial = header `offAddr` 6
 
-gammaTransInitial = Unknown "ɣ-trans-initial"
+gammaTransInitial = Unknown "trans-initial"
 
 pp2_1 = do
   extern "programme header table"
@@ -38,11 +38,11 @@ pp2_1 = do
 
   alphaCounter <- extern "α-counter"
   alphaBuilder <- extern "builder"
-  alphaTransInitial <- extern "α-trans-initial"
+  alphaTransInitial <- extern "trans-initial"
 
   betaCounter <- extern "β-counter"
   -- extern "β-builder"
-  betaTransInitial <- extern "β-trans-initial"
+  betaTransInitial <- extern "trans-initial"
 
   extern "ɣ-counter"
   extern "U"
