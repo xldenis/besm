@@ -69,8 +69,6 @@ pp2_1 = do
   normalizeInstr <- global "norm-instruction" Cell
   incrInstr <- global "incr-instruction" Cell
 
-  gammaAddr <- local "ɣ-address" Cell -- address of the i_fin cell in A2
-
   -- Intermediate values used to build up instructions
 
   global "paren-code" Cell
@@ -240,9 +238,10 @@ pp2_1 = do
   -}
   let mkCmp = Absolute 0x14
   let builtComp = Unknown "built-comp"
+  let baseComp = Absolute 0x0002
 
   operator 10 $ do
-    ce' shiftedI mkCmp builtComp
+    ce' shiftedI mkCmp baseComp
 
   {-
   Op. 11 comparing code i_fin with quantity V_f, verifies if i_fin is
@@ -265,7 +264,7 @@ pp2_1 = do
 
   operator 12 $ do
     shift ifin (left 11) ifin     -- Move ifin to second address position
-    ai builtComp ifin builtComp
+    ai baseComp ifin builtComp
 
     cccc (Procedure "MP-2" (op 4))
 
@@ -285,8 +284,8 @@ pp2_1 = do
 
     tN' gammaCounter cellT
 
-    shift cellT (left 11) gammaAddr
-    ai builtComp gammaAddr builtComp
+    shift cellT (left 11) builtComp
+    ai baseComp builtComp builtComp
 
     callRtc (op 15) (op 32)
 
