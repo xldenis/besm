@@ -63,7 +63,7 @@ pp2_1 = do
   local "x _ _ 0001" $ Template (Mult zero zero (addr 1) Normalized)
   local ",TN _ firstHalf" $ Template (TN zero (wm `offAddr` 0) UnNormalized)
 
-  cellT <- local "t" Cell
+  let cellT = Absolute 0x0003
   shiftedI <- local "i-shifted" Cell
   parameterInfo <- local "parameter-info" Cell
   normalizeInstr <- global "norm-instruction" Cell
