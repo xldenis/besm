@@ -61,7 +61,7 @@ pp2_1 = do
   local "x _ _ 0002" $ Template (Mult zero zero (addr 2) Normalized)
   local "+ 0001 _ _" $ Template (Add (addr 1) zero zero Normalized)
   local "x _ _ 0001" $ Template (Mult zero zero (addr 1) Normalized)
-  local ",TN _ firstHalf" $ Template (TN zero (wm `offAddr` 0) UnNormalized)
+  extern "ugh-1"
 
   let cellT = Absolute 0x0003
   shiftedI <- local "i-shifted" Cell
@@ -342,7 +342,7 @@ pp2_1 = do
 
   let firstHalf = wm `offAddr` 0
   let secondHalf = wm `offAddr` 1
-  let firstParamSelect = Unknown ",TN _ firstHalf"
+  let firstParamSelect = Unknown "ugh-1"
 
   operator 15 $ mdo
     ai firstParamSelect iSigma mkFirstHalf -- ,TN _ firstHalf

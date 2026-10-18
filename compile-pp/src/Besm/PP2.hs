@@ -276,7 +276,7 @@ mp2 = do
   vaSelect <- local "va-select" (Template (LogMult va (var "va-selectors") cellL))
   vaShift <- local "va-shift" (Template (Shift cellL (right 24) cellL))
 
-  local "ugh-1" (Template (TN zero va UnNormalized))
+  global "ugh-1" (Template (TN zero va UnNormalized))
   local "ugh-2" (Template (LogMult zero (var "addr-selectors") cellHead))
 
 
