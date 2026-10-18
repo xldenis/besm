@@ -64,7 +64,7 @@ pp2_1 = do
   extern "ugh-1"
 
   let cellT = Absolute 0x0003
-  shiftedI <- local "i-shifted" Cell
+  let shiftedI = Absolute 0x0004
   parameterInfo <- local "parameter-info" Cell
   normalizeInstr <- global "norm-instruction" Cell
   incrInstr <- global "incr-instruction" Cell
