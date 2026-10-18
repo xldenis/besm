@@ -252,8 +252,8 @@ pp2_1 = do
 
   operator 11 $ do
     bitAnd parameterInfo secondAddr ifin
-    shift ifin (right 11) ifin
-    comp ifin vf (op 13) (op 12)
+    shift ifin (right 11) cellS
+    comp cellS vf (op 13) (op 12)
 
   {-
   Op. 12 completes the comparison instruction for the case of i_fin independent
@@ -263,7 +263,6 @@ pp2_1 = do
   -}
 
   operator 12 $ do
-    shift ifin (left 11) ifin     -- Move ifin to second address position
     ai baseComp ifin builtComp
 
     cccc (Procedure "MP-2" (op 4))
@@ -277,7 +276,7 @@ pp2_1 = do
   and transfers them to block alpha.
   -}
   operator 13 $ do
-    shift ifin (left 22) ifin
+    shift ifin (left 11) ifin
 
     tN' zero gammaBuilder
     clcc gammaTransfer
