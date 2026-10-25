@@ -537,7 +537,7 @@ mp2 = do
   {-
     Op. 34, comparing beta_c and beta_cr, tests block beta for "overflow".
   -}
-  betaCr <- local "β_cr" (Raw 0x2FF)
+  betaCr <- local "β_cr" (Addr Third (DataStart `offAddr` (-1)))
   operator 37 $ do
     compMod betaCounter betaCr (op 32 `offAddr` 3) (op 38)
 
