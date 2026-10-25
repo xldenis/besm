@@ -57,8 +57,9 @@ import GHC.TypeNats
   +--------------+
 -}
 
-encodeProgramme :: Programme -> [BV 39]
-encodeProgramme p@(PP{..}) =
+-- | The first argument is β_cr, the last cell of block β (the cell below PP-2).
+encodeProgramme :: Int -> Programme -> [BV 39]
+encodeProgramme betaCr p@(PP{..}) =
   let
     qa = calculateQuantityAddresses p
     vCells = blockV qa variableAddresses
@@ -67,6 +68,7 @@ encodeProgramme p@(PP{..}) =
     kCells = blockK qa programme
     headerTable =
       programmeSummaryTable
+        betaCr
         (fromIntegral block0Len)
         (length vCells)
         (length cCells)
@@ -99,8 +101,8 @@ encodeProgramme p@(PP{..}) =
 
 -}
 
-programmeSummaryTable :: Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> [BV 39]
-programmeSummaryTable olen vlen clen plen klen gammalen alphalen betalen =
+programmeSummaryTable :: Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> Int -> [BV 39]
+programmeSummaryTable betaCr olen vlen clen plen klen gammalen alphalen betalen =
   [ buildInstruction zero zero zero (bitVector' olen)
   , buildInstruction zero zero zero (bitVector' lastVAddr)
   , buildInstruction zero zero zero (bitVector' $ lastVAddr + plen + 1)
@@ -109,7 +111,7 @@ programmeSummaryTable olen vlen clen plen klen gammalen alphalen betalen =
   , buildInstruction zero zero zero (bitVector' $ lastVAddr + plen + clen + klen)
   , buildInstruction zero zero zero (bitVector' gamma0)
   , buildInstruction zero zero zero (bitVector' $ gamma0 + gammalen)
-  , buildInstruction zero zero zero (bitVector' $ 0x2FF - betalen - 1)
+  , buildInstruction zero zero zero (bitVector' $ betaCr - betalen - 1)
   ]
  where
   zero :: KnownNat n => BV n
