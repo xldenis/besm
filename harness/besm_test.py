@@ -39,6 +39,7 @@ DEFAULT_TESTS = os.path.join(ROOT, "harness", "tests")
 
 COMPILER_START = 1025  # bootloader lives at the start of the DS
 IS_SIZE = 1023
+WORD_MASK = (1 << 39) - 1
 
 # Order of the cells in PP-3's `final-header` (see PP3.hs, "Final layout").
 HEADER_FIELDS = ["c0", "k0", "gamma0", "o0", "m0", "r0", "rf"]
@@ -193,17 +194,41 @@ def is_constant(name):
         return False
 
 
-def header_address(images):
-    """Address of PP-3's `final-header`, taken from the PP-3 source map."""
+def pp3_address(images, name, proc=None):
+    """Address of the PP-3 cell `name` (a local of `proc` if given), taken from the PP-3 source map."""
     sm = os.path.join(images, "pp3.sm")
+    want = ["uk.", name] if proc is None else ["proc.", f'"{proc}"', "uk.", name]
     try:
         with open(sm) as f:
             for line in f:
-                if line.split()[1:] == ["uk.", "final-header"]:
+                if line.split()[1:] == want:
                     return int(line.split()[0])
     except FileNotFoundError:
         pass
-    raise HarnessError(f"could not find `final-header` in {sm}")
+    raise HarnessError(f"could not find `{name}` in {sm}")
+
+
+def header_address(images):
+    """Address of PP-3's `final-header`."""
+    return pp3_address(images, "final-header")
+
+
+def checksum_address(images):
+    """Address of IV-PP-3's check sum, which stays in the store when the compile stops in IV-PP-3."""
+    return pp3_address(images, "checksum", "IV-PP-3")
+
+
+def cyclic_add(a, b):
+    """`,AI`, addition with circular carry: all 39 places, the carry out of the 39th added into the 1st."""
+    s = a + b
+    return (s & WORD_MASK) + (s >> 39)
+
+
+def md1_words(path):
+    """{drum cell: word} of an MD-1 image written by `besm-vm --md1-out` (one big-endian u64 per cell)."""
+    with open(path, "rb") as f:
+        data = f.read()
+    return {i // 8: int.from_bytes(data[i : i + 8], "big") for i in range(0, len(data) - 7, 8)}
 
 
 def beta_cr(images):
@@ -232,6 +257,8 @@ class Execution:
     run: VMResult = None
     values: dict = field(default_factory=dict)  # quantity name -> number
     start: int = None
+    checksum: int = None  # IV-PP-3's check sum at the end of the compile
+    md1: dict = field(default_factory=dict)  # drum cell -> word of MD-1 after the compile
 
 
 def execute(tools, pp_path, workdir, start=None, control_panel=None):
@@ -252,6 +279,7 @@ def execute(tools, pp_path, workdir, start=None, control_panel=None):
     # 2. compile
     md1 = os.path.join(workdir, "md1.bin")
     hdr = header_address(tools.images)
+    csum = checksum_address(tools.images)
     img = lambda name: os.path.join(tools.images, name)
     ex.compile = run_vm(
         tools,
@@ -266,11 +294,13 @@ def execute(tools, pp_path, workdir, start=None, control_panel=None):
             # contents of the control-panel cell DS 1100 (IV-PP-3's print/convert options)
             *([f"--control-panel={control_panel}"] if control_panel is not None else []),
         ],
-        [f"{hdr}:{hdr + len(HEADER_FIELDS) - 1}"],
+        [f"{hdr}:{hdr + len(HEADER_FIELDS) - 1}", f"{csum}:{csum}"],
     )
     if ex.compile.status != "stopped":
         return ex
     ex.header = {name: ex.compile.memory[hdr + i] & 0x7FF for i, name in enumerate(HEADER_FIELDS)}
+    ex.checksum = ex.compile.memory.get(csum)
+    ex.md1 = md1_words(md1)
     ex.start = start if start is not None else ex.header["k0"] + 1
 
     # 3. run. MD-1 cell n holds the word destined for address n, while the IS
@@ -443,6 +473,21 @@ def is_compiler_end(images, detail):
     return f"IV-PP-3 op {last}" in stop_locations(images, detail)
 
 
+def check_checksum(ex):
+    """IV-PP-3's check sum against the programme it wrote on MD-1: blocks C, K and γ (cells C0*+1 .. O0*), the
+    programme with all its constants, summed with `,AI`. IV-PP-3 sums them before writing (ops 7, 13, 25) and
+    again after reading them back from MD-1 (ops 29-31); the two must agree."""
+    h = ex.header
+    lo, hi = h["c0"] + 1, h["o0"]
+    expected = 0
+    for addr in range(lo, hi + 1):
+        expected = cyclic_add(expected, ex.md1.get(addr, 0))
+    if ex.checksum != expected:
+        got = "nothing" if ex.checksum is None else f"{ex.checksum:010x}"
+        return [f"check sum: IV-PP-3 formed {got}, the programme on MD-1 (cells {lo}-{hi}) sums to {expected:010x}"]
+    return []
+
+
 def check(spec, ex, k_lines=None, images=None):
     """Return a list of failure messages (empty if the spec is satisfied)."""
     failures = []
@@ -461,6 +506,8 @@ def check(spec, ex, k_lines=None, images=None):
         locs = stop_locations(images, ex.compile.detail)
         failures.append(f"compile: control stop, {ex.compile.detail} ({', '.join(locs) or 'unknown'}), not the end of IV-PP-3")
         return failures
+    if spec.compile == "stopped":
+        failures += check_checksum(ex)
     if k_lines is not None:
         failures += check_k(spec.k, k_lines)
     if spec.compile_printed is not None:
