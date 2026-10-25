@@ -163,8 +163,12 @@ pp3_1 = do
   local "1000"   (Raw $ unsafeFromBesmAddress "1000")
   local "0100"   (Raw $ unsafeFromBesmAddress "0100")
   local "019F"   (Raw $ unsafeFromBesmAddress "019F")
+  -- todo: derive P0* from the header table
+  p0final <- local "P0*" (Raw 0xF)
 
 
+  let vf = header `offAddr` 1
+  let cf = header `offAddr` 3
   let k0 = header `offAddr` 4
   {-
   Op. 1 sends K0 to counter K, in which is fixed the address of the last instruction selected from block K.
@@ -428,8 +432,9 @@ pp3_1 = do
 
   -}
   operator 26 $ do
-    -- K0* = C_f - V_f, K1* = K0* + 1
-    sub' (header `offAddr` 3) (header `offAddr` 1) (var "trueAddresses")
+    -- K0* = P0* + C_f - V_f, K1* = K0* + 1
+    sub' cf vf (var "trueAddresses")
+    add' (var "trueAddresses") p0final (var "trueAddresses")
     sub' (var "trueAddresses") k0 (var "I-PP-3 deltaK")
     ai (var "trueAddresses") one (var "trueAddresses")
     ai selTemplate k0A1 (op 46)
