@@ -1,6 +1,6 @@
 # (a + b) shared by two formulas of one operator: one addition.
 
-xfail = "check sum: ops 7 and 13 add the local cell_0001, not the word they move into 0001, and op 7 scans from 0001, not K0+1 (const_03ff is never set); ops 19 and 25 both add each constant of block C"
+xfail = "check sum: ops 19 and 25 both add each constant of block C, op 25 with floating `,+`"
 
 program = '''
 1. Variable Addresses

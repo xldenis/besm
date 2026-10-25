@@ -134,7 +134,7 @@ pp3_1 = do
 
   counterK' <- local "counterK'" Cell
   fetchK <- local "fetchK" Cell
-  k0A1 <- local "K0 in A1" Cell
+  k0A1 <- global "K0 in A1" Cell
   delta <- local "delta" Cell
   target <- local "target" Cell
   start <- local "start" Cell
@@ -1523,7 +1523,9 @@ pp3_4 = do
   -- Switch the calls in ops 22 / 30 to pass via 0001 and read 0002 once the DS routine exists.
   cell_03f1 <- local "cell_03f1" Cell
   cell_03f2 <- local "cell_03f2" Cell
-  cell_0001 <- local "cell_0001" Cell
+  let cell_0001 = Absolute 0x001
+  -- DS 10BB holds ,TN 0001 _ 0001: copies from the address in A1 into cell_0001
+  let tnInto0001 = oneFirstAndThird
 
   let addr_0344 = var "addr_0344"
 
@@ -1539,7 +1541,7 @@ pp3_4 = do
   let cell_0006 = header `offAddr` (-1)
 
   const_0305 <- local "const_0305" (Raw 0x3)
-  const_03ff <- local "const_03ff" Cell -- appears to have 0xb <- 22??
+  k0A1 <- extern "K0 in A1"
 
   local "0304" (Raw 4)
 
@@ -1618,8 +1620,7 @@ pp3_4 = do
     pN' const_035e
     pN' const_035d
     bitAnd controlFlags (var "0304") cell_0004
-    -- implies oneFirstAndThird is a ,Tn command?
-    ai oneFirstAndThird const_03ff (op 7)
+    ai tnInto0001 k0A1 (op 7)
     tN' k0 transferCounter
     chain (op 7)
 
@@ -1664,7 +1665,7 @@ pp3_4 = do
   -}
   operator 12 $ do
     shift gamma0 (left 22) cell_0001
-    ai oneFirstAndThird cell_0001 (op 13)
+    ai tnInto0001 cell_0001 (op 13)
     tN' gamma0 transferCounter
     chain (op 13)
 
