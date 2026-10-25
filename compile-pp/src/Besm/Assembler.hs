@@ -528,8 +528,9 @@ mkRelativizationDict constants procs =
             : (ProcEnd nm, Rel (Text nm) (procedureLen proc - 1))
             : map (fmap (Rel (Text nm))) constOffset
             ++ blockOffsets nm o (blocks proc)
+    dataStart = [(DataStart, Rel DefaultData 0) | any (\(_, s, _) -> s == DefaultData) constants]
    in
-    M.fromList $ bbOffsets ++ constantOffsets
+    M.fromList $ dataStart ++ bbOffsets ++ constantOffsets
 
 dataOffsets :: GlobalMap Input -> [(Address, RelativeAddr)]
 dataOffsets globals =
