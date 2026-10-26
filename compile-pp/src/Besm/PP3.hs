@@ -1093,6 +1093,7 @@ pp3_3 = do
     shift' k0 (left 22) cellA
     ai fromProg cellA (op 2)
     ai toProg k0 (op 17)
+    empty
     chain (op 2)
 
   {-
@@ -1134,7 +1135,7 @@ pp3_3 = do
   operator 5 $ do
     bitAnd cellA firstAddr cellC
     shift'  cellC (right 22) cellC
-    -- todo: empty?
+    empty
     chain (op 6)
 
   {-
@@ -1149,6 +1150,7 @@ pp3_3 = do
   -}
   operator 7 $ do
     shift' cellC (left 22) cellC
+    empty
     ai cellB cellC cellB
     chain (op 8)
 
