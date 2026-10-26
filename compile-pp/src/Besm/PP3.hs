@@ -931,7 +931,7 @@ pp3_2 = do
     -- Print information about array :М⁽ⁱ⁾
     -- part of mp-3
     callRtc printSubroutine_03a4 printEntry_039c
-    -- empty -- why was this left in?
+    empty
     chain (op 13)
 
   {-
