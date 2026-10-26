@@ -335,8 +335,12 @@ pp3_1 = do
 
   -}
   operator 17 $ do
+    empty
+    empty
+    empty
     bitAnd currentInstr firstAddr cellA
     shift' cellA (right 22) cellA
+    empty
     chain (op 18) 
   {-
 
@@ -353,6 +357,7 @@ pp3_1 = do
   -}
   operator 19 $ do
     shift' cellA (left 22) cellA
+    empty
     bitAnd currentInstr (var "all-but-first") currentInstr
     ai currentInstr cellA currentInstr
     bitAnd currentInstr secondAddr cellA
@@ -556,6 +561,7 @@ pp3_1 = do
     sub' counterK' counterK cellA
     shift cellA (left 22) cellA
     shift' cellA (right 22) cellA
+    empty
     ai cellA (var "0200") cellA
     jcc
   {-
@@ -584,6 +590,7 @@ pp3_1 = do
   operator 40 $ mdo
     sub' cellA (var "0200") delta
     shift' delta (left 22) delta
+    empty
     shift delta (right 22) delta
     add' counterK delta target
     shift counterK (left 22) start
