@@ -7,6 +7,7 @@ use crate::vm::VMError;
 
 #[derive(Debug, Copy, Clone)]
 pub enum Instruction {
+    Empty,
     Add { a: Address, b: Address, c: Address, normalize: bool },
     Sub { a: Address, b: Address, c: Address, normalize: bool },
     Mult { a: Address, b: Address, c: Address, normalize: bool },
@@ -58,6 +59,7 @@ impl Instruction {
     // Eventually this should be Result<(), Instruction>
     pub fn from_bytes(word: u64) -> Result<Instruction, VMError> {
         let instr = match word.get_bits(33..38) {
+            0x00 if word.get_bits(0..39) == 0 => Empty,
             0x01 => Add {
                 normalize: !word.get_bit(38),
                 a: first_addr(word),
@@ -174,6 +176,7 @@ pub fn get_instruction_parts(
 ) -> (String, Option<u16>, Option<u16>, Option<u16>) {
     use Instruction::*;
     match instr {
+        Empty => ("0".to_string(), Some(0), Some(0), Some(0)),
         Add { a, b, c, normalize } => (denormed!(*normalize, "Add"), Some(*a), Some(*b), Some(*c)),
         Sub { a, b, c, normalize } => (denormed!(*normalize, "Sub"), Some(*a), Some(*b), Some(*c)),
         Mult { a, b, c, normalize } => {

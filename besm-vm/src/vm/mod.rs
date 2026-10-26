@@ -188,6 +188,9 @@ impl<'a> VM<'a> {
         let mut drum_transfer: Option<DriveOperation> = None;
 
         match instr {
+            Empty => {
+                self.increment_ic();
+            }
             Ma { a, b, c } => {
                 let mb = Instruction::from_bytes(self.memory.get(self.next_instr() + 1)?)?;
 
