@@ -1543,7 +1543,8 @@ arithCoder = do
 
   operator 120 $ mdo
     jcc
-    comp opCode two (op 121) mult
+    -- opcodes are normalized here (+ is 1, - is 2), so compare against pi / 2
+    comp opCode piOverTwo (op 121) mult
     mult <- compWord three opCode (op 122) (op 121)
     return ()
 

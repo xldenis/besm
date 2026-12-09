@@ -1,320 +1,322 @@
-565 proc. "MP-1" op. 9 + 2
-563 proc. "MP-1" op. 10 + 2
-568 proc. "MP-1" op. 11 + 3
-577 proc. "MP-1" op. 16 + 5
-631 proc. "PP-1-1" op. 7 + 2
-629 proc. "PP-1-1" op. 11 + 2
-665 proc. "PP-1-1" op. 18 + 2
-669 proc. "PP-1-1" op. 29 + 4
-660 proc. "PP-1-1" op. 34 + 1
-688 proc. "PP-1-1" op. 40 + 3
-690 proc. "PP-1-1" op. 955 + 2
-796 proc. "PP-1-2" op. 11 + 2
-808 proc. "PP-1-2" op. 17 + 2
-805 proc. "PP-1-2" op. 18 + 2
-825 proc. "PP-1-2" op. 30 + 2
-827 proc. "PP-1-2" op. 37 + 2
-830 proc. "PP-1-2" op. 46 + 2
-832 proc. "PP-1-2" op. 53 + 2
-794 proc. "PP-1-2" op. 54 + 2
-849 proc. "PP-1-2" op. 67 + 2
-852 proc. "PP-1-2" op. 68 + 3
-863 proc. "PP-1-2" op. 73 + 2
-874 proc. "PP-1-2" op. 78 + 2
-891 proc. "PP-1-2" op. 88 + 2
-954 proc. "PP-1-2" op. 110 + 2
-936 proc. "PP-1-2" op. 119 + 2
-944 proc. "PP-1-2" op. 121 + 7
-946 proc. "PP-1-2" op. 871 + 2
-949 proc. "PP-1-2" op. 878 + 3
-822 proc. "PP-1-2" op. 924 + 2
-811 proc. "PP-1-2" op. 976 + 2
+556 proc. "MP-1" op. 9 + 2
+554 proc. "MP-1" op. 10 + 2
+559 proc. "MP-1" op. 11 + 3
+568 proc. "MP-1" op. 16 + 5
+622 proc. "PP-1-1" op. 8 + 3
+619 proc. "PP-1-1" op. 11 + 2
+657 proc. "PP-1-1" op. 34 + 1
+678 proc. "PP-1-1" op. 40 + 3
+680 proc. "PP-1-1" op. 954 + 2
+771 proc. "PP-1-2" op. 11 + 2
+784 proc. "PP-1-2" op. 18 + 2
+815 proc. "PP-1-2" op. 23 + 2
+818 proc. "PP-1-2" op. 30 + 2
+820 proc. "PP-1-2" op. 37 + 2
+823 proc. "PP-1-2" op. 46 + 2
+825 proc. "PP-1-2" op. 53 + 2
+810 proc. "PP-1-2" op. 54 + 2
+844 proc. "PP-1-2" op. 63 + 5
+839 proc. "PP-1-2" op. 67 + 2
+847 proc. "PP-1-2" op. 68 + 3
+858 proc. "PP-1-2" op. 73 + 2
+869 proc. "PP-1-2" op. 78 + 2
+886 proc. "PP-1-2" op. 88 + 2
+952 proc. "PP-1-2" op. 110 + 2
+933 proc. "PP-1-2" op. 119 + 2
+943 proc. "PP-1-2" op. 121 + 7
+947 proc. "PP-1-2" op. 876 + 4
+769 proc. "PP-1-2" op. 922 + 2
 1017 proc. "PP-1-3" op. 18 + 7
 1023 proc. "PP-1-3" op. 22 + 3
-278 uk. &completedOperator
-270 uk. A
-271 uk. A + 1
-272 uk. B
-273 uk. C
-274 uk. D
-279 uk. K
-30 uk. arith-buffer
+509 uk. &completedOperator
+501 uk. A
+502 uk. A + 1
+503 uk. B
+504 uk. C
+505 uk. D
+510 uk. K
+21 uk. buffer
+261 uk. completed-operator
 1 uk. programme header table
-275 uk. scratch-cell-1
-276 uk. scratch-cell-2
-277 uk. scratch-cell-3
-533 proc. "MP-1" op. 1
-554 proc. "MP-1" op. 2
-555 proc. "MP-1" op. 3
-556 proc. "MP-1" op. 4
-557 proc. "MP-1" op. 5
-558 proc. "MP-1" op. 6
-559 proc. "MP-1" op. 7
-561 proc. "MP-1" op. 8
-564 proc. "MP-1" op. 9
-562 proc. "MP-1" op. 10
-566 proc. "MP-1" op. 11
-579 proc. "MP-1" op. 12
-580 proc. "MP-1" op. 13
-581 proc. "MP-1" op. 14
-569 proc. "MP-1" op. 15
-573 proc. "MP-1" op. 16
-578 proc. "MP-1" op. 17
-582 proc. "MP-1" op. 18
-583 proc. "MP-1" op. 19
-589 proc. "MP-1" op. 20
-594 proc. "MP-1" op. 21
-595 proc. "MP-1" op. 22
-601 proc. "MP-1" op. 23
-520 proc. "MP-1" uk. -144
-521 proc. "MP-1" uk. -96-shifted
-522 proc. "MP-1" uk. 0x18
-523 proc. "MP-1" uk. 144
-524 proc. "MP-1" uk. 144 shifted 2nd addr
-525 proc. "MP-1" uk. 96
-526 proc. "MP-1" uk. 96 shifted
-527 proc. "MP-1" uk. arrangement counter
-280 proc. "MP-1" uk. buffer
-528 proc. "MP-1" uk. max-selected
-529 proc. "MP-1" uk. max-written
-530 proc. "MP-1" uk. selection counter
-531 proc. "MP-1" uk. snd and third addr mask
-532 proc. "MP-1" uk. start of 144 block
-617 proc. "PP-1-1" op. 1
-619 proc. "PP-1-1" op. 2
-620 proc. "PP-1-1" op. 3
-621 proc. "PP-1-1" op. 4
-622 proc. "PP-1-1" op. 5
-623 proc. "PP-1-1" op. 6
-630 proc. "PP-1-1" op. 7
-624 proc. "PP-1-1" op. 8
-626 proc. "PP-1-1" op. 9
-627 proc. "PP-1-1" op. 10
-628 proc. "PP-1-1" op. 11
-632 proc. "PP-1-1" op. 12
-636 proc. "PP-1-1" op. 13
-637 proc. "PP-1-1" op. 14
-639 proc. "PP-1-1" op. 15
-661 proc. "PP-1-1" op. 16
-663 proc. "PP-1-1" op. 17
-664 proc. "PP-1-1" op. 18
-640 proc. "PP-1-1" op. 19
-642 proc. "PP-1-1" op. 20
-643 proc. "PP-1-1" op. 21
-644 proc. "PP-1-1" op. 22
-645 proc. "PP-1-1" op. 23
-646 proc. "PP-1-1" op. 24
-648 proc. "PP-1-1" op. 25
-649 proc. "PP-1-1" op. 26
-650 proc. "PP-1-1" op. 27
-653 proc. "PP-1-1" op. 28
-666 proc. "PP-1-1" op. 29
-654 proc. "PP-1-1" op. 30
-657 proc. "PP-1-1" op. 31
-658 proc. "PP-1-1" op. 32
-659 proc. "PP-1-1" op. 33
-660 proc. "PP-1-1" op. 34
-670 proc. "PP-1-1" op. 35
-673 proc. "PP-1-1" op. 36
-674 proc. "PP-1-1" op. 37
-685 proc. "PP-1-1" op. 39
-686 proc. "PP-1-1" op. 40
-675 proc. "PP-1-1" op. 41
-676 proc. "PP-1-1" op. 42
-677 proc. "PP-1-1" op. 43
-679 proc. "PP-1-1" op. 45
-689 proc. "PP-1-1" op. 955
-638 proc. "PP-1-1" op. 992
-614 proc. "PP-1-1" uk. 0202
-611 proc. "PP-1-1" uk. Y
-610 proc. "PP-1-1" uk. Y'
-615 proc. "PP-1-1" uk. concluding transfers
-612 proc. "PP-1-1" uk. constant-n
-613 proc. "PP-1-1" uk. constant-x
-616 proc. "PP-1-1" uk. firstAndSndAddr
-606 proc. "PP-1-1" uk. α
-751 proc. "PP-1-2" op. 1
-754 proc. "PP-1-2" op. 2
-755 proc. "PP-1-2" op. 3
-756 proc. "PP-1-2" op. 4
-759 proc. "PP-1-2" op. 5
-760 proc. "PP-1-2" op. 6
-761 proc. "PP-1-2" op. 7
-763 proc. "PP-1-2" op. 8
-764 proc. "PP-1-2" op. 9
-765 proc. "PP-1-2" op. 10
-795 proc. "PP-1-2" op. 11
-797 proc. "PP-1-2" op. 12
-798 proc. "PP-1-2" op. 13
-802 proc. "PP-1-2" op. 14
-803 proc. "PP-1-2" op. 15
-806 proc. "PP-1-2" op. 16
-807 proc. "PP-1-2" op. 17
-804 proc. "PP-1-2" op. 18
-767 proc. "PP-1-2" op. 19
-768 proc. "PP-1-2" op. 20
-809 proc. "PP-1-2" op. 21
-813 proc. "PP-1-2" op. 22
-815 proc. "PP-1-2" op. 24
-769 proc. "PP-1-2" op. 25
-770 proc. "PP-1-2" op. 26
-812 proc. "PP-1-2" op. 27
-771 proc. "PP-1-2" op. 28
-823 proc. "PP-1-2" op. 29
-824 proc. "PP-1-2" op. 30
-772 proc. "PP-1-2" op. 31
-773 proc. "PP-1-2" op. 32
-774 proc. "PP-1-2" op. 33
-775 proc. "PP-1-2" op. 34
-776 proc. "PP-1-2" op. 35
-777 proc. "PP-1-2" op. 36
-826 proc. "PP-1-2" op. 37
-779 proc. "PP-1-2" op. 38
-780 proc. "PP-1-2" op. 39
-781 proc. "PP-1-2" op. 40
-782 proc. "PP-1-2" op. 41
-783 proc. "PP-1-2" op. 42
-784 proc. "PP-1-2" op. 43
-785 proc. "PP-1-2" op. 44
-828 proc. "PP-1-2" op. 45
-829 proc. "PP-1-2" op. 46
-786 proc. "PP-1-2" op. 47
-788 proc. "PP-1-2" op. 48
-789 proc. "PP-1-2" op. 49
-790 proc. "PP-1-2" op. 50
-791 proc. "PP-1-2" op. 51
-792 proc. "PP-1-2" op. 52
-831 proc. "PP-1-2" op. 53
-793 proc. "PP-1-2" op. 54
-833 proc. "PP-1-2" op. 55
-834 proc. "PP-1-2" op. 56
-835 proc. "PP-1-2" op. 57
-838 proc. "PP-1-2" op. 58
-839 proc. "PP-1-2" op. 59
-840 proc. "PP-1-2" op. 60
-841 proc. "PP-1-2" op. 61
-842 proc. "PP-1-2" op. 62
-843 proc. "PP-1-2" op. 63
-845 proc. "PP-1-2" op. 64
-846 proc. "PP-1-2" op. 65
-847 proc. "PP-1-2" op. 66
-848 proc. "PP-1-2" op. 67
-850 proc. "PP-1-2" op. 68
-816 proc. "PP-1-2" op. 69
-820 proc. "PP-1-2" op. 70
-853 proc. "PP-1-2" op. 71
-858 proc. "PP-1-2" op. 72
-862 proc. "PP-1-2" op. 73
-864 proc. "PP-1-2" op. 74
-866 proc. "PP-1-2" op. 75
-867 proc. "PP-1-2" op. 76
-872 proc. "PP-1-2" op. 77
-873 proc. "PP-1-2" op. 78
-868 proc. "PP-1-2" op. 79
-875 proc. "PP-1-2" op. 80
-876 proc. "PP-1-2" op. 81
-877 proc. "PP-1-2" op. 82
-882 proc. "PP-1-2" op. 83
-883 proc. "PP-1-2" op. 84
-886 proc. "PP-1-2" op. 85
-887 proc. "PP-1-2" op. 86
-889 proc. "PP-1-2" op. 87
-890 proc. "PP-1-2" op. 88
-878 proc. "PP-1-2" op. 89
-879 proc. "PP-1-2" op. 90
-892 proc. "PP-1-2" op. 91
-896 proc. "PP-1-2" op. 92
-897 proc. "PP-1-2" op. 93
-898 proc. "PP-1-2" op. 94
-902 proc. "PP-1-2" op. 95
-903 proc. "PP-1-2" op. 96
-904 proc. "PP-1-2" op. 97
-905 proc. "PP-1-2" op. 98
-907 proc. "PP-1-2" op. 99
-908 proc. "PP-1-2" op. 100
-910 proc. "PP-1-2" op. 102
-911 proc. "PP-1-2" op. 103
-912 proc. "PP-1-2" op. 104
-913 proc. "PP-1-2" op. 105
-927 proc. "PP-1-2" op. 106
-928 proc. "PP-1-2" op. 107
-929 proc. "PP-1-2" op. 108
-950 proc. "PP-1-2" op. 109
-953 proc. "PP-1-2" op. 110
-914 proc. "PP-1-2" op. 111
-917 proc. "PP-1-2" op. 112
-918 proc. "PP-1-2" op. 113
-919 proc. "PP-1-2" op. 114
-931 proc. "PP-1-2" op. 115
-932 proc. "PP-1-2" op. 116
-933 proc. "PP-1-2" op. 117
-934 proc. "PP-1-2" op. 118
-935 proc. "PP-1-2" op. 119
-937 proc. "PP-1-2" op. 120
-938 proc. "PP-1-2" op. 121
-924 proc. "PP-1-2" op. 122
-945 proc. "PP-1-2" op. 871
-947 proc. "PP-1-2" op. 878
-950 proc. "PP-1-2" op. 885
-930 proc. "PP-1-2" op. 886
-822 proc. "PP-1-2" op. 924
-821 proc. "PP-1-2" op. 925
-955 proc. "PP-1-2" op. 926
-778 proc. "PP-1-2" op. 961
-810 proc. "PP-1-2" op. 976
-766 proc. "PP-1-2" op. 988
-762 proc. "PP-1-2" op. 992
-708 proc. "PP-1-2" uk. &partial-programme
-709 proc. "PP-1-2" uk. ,< 0001 builder 112
-699 proc. "PP-1-2" uk. ,CE _ -2 _
-700 proc. "PP-1-2" uk. ,TN _ cellD
-701 proc. "PP-1-2" uk. ,TN _ cellE
-704 proc. "PP-1-2" uk. - 1101 _ 0001
-710 proc. "PP-1-2" uk. 0200 0000
-711 proc. "PP-1-2" uk. 0x1C
-712 proc. "PP-1-2" uk. 0x800000
-713 proc. "PP-1-2" uk. 0xb
-714 proc. "PP-1-2" uk. 0xd
-715 proc. "PP-1-2" uk. 0xf0
-716 proc. "PP-1-2" uk. 0xfd
-717 proc. "PP-1-2" uk. 0xff
-718 proc. "PP-1-2" uk. 15
-719 proc. "PP-1-2" uk. 2
-720 proc. "PP-1-2" uk. 3
-721 proc. "PP-1-2" uk. 32
-722 proc. "PP-1-2" uk. 4
-723 proc. "PP-1-2" uk. 5
-724 proc. "PP-1-2" uk. 6
-725 proc. "PP-1-2" uk. 7
-726 proc. "PP-1-2" uk. 8
-727 proc. "PP-1-2" uk. 9
-706 proc. "PP-1-2" uk. AI _ _ 0001
-728 proc. "PP-1-2" uk. B1
-696 proc. "PP-1-2" uk. B2
-695 proc. "PP-1-2" uk. B3
-729 proc. "PP-1-2" uk. CLCC
-698 proc. "PP-1-2" uk. E
-697 proc. "PP-1-2" uk. F
-705 proc. "PP-1-2" uk. TN 0002 _ _
-730 proc. "PP-1-2" uk. comparison value
-731 proc. "PP-1-2" uk. first-k-cell
-691 proc. "PP-1-2" uk. fixed K
-732 proc. "PP-1-2" uk. initializer
-733 proc. "PP-1-2" uk. max K
-702 proc. "PP-1-2" uk. pp-template
-692 proc. "PP-1-2" uk. result-code
-734 proc. "PP-1-2" uk. symbol counter
-735 proc. "PP-1-2" uk. template-table
-707 proc. "PP-1-2" uk. templateDispatch
-694 proc. "PP-1-2" uk. trans-opcode
-693 proc. "PP-1-2" uk. transfer cell
-703 proc. "PP-1-2" uk. transfer template
-973 proc. "PP-1-3" op. 1
-978 proc. "PP-1-3" op. 2
-980 proc. "PP-1-3" op. 3
-981 proc. "PP-1-3" op. 4
-983 proc. "PP-1-3" op. 5
-985 proc. "PP-1-3" op. 6
+506 uk. scratch-cell-1
+507 uk. scratch-cell-2
+508 uk. scratch-cell-3
+524 proc. "MP-1" op. 1
+545 proc. "MP-1" op. 2
+546 proc. "MP-1" op. 3
+547 proc. "MP-1" op. 4
+548 proc. "MP-1" op. 5
+549 proc. "MP-1" op. 6
+550 proc. "MP-1" op. 7
+552 proc. "MP-1" op. 8
+555 proc. "MP-1" op. 9
+553 proc. "MP-1" op. 10
+557 proc. "MP-1" op. 11
+570 proc. "MP-1" op. 12
+571 proc. "MP-1" op. 13
+572 proc. "MP-1" op. 14
+560 proc. "MP-1" op. 15
+564 proc. "MP-1" op. 16
+569 proc. "MP-1" op. 17
+573 proc. "MP-1" op. 18
+574 proc. "MP-1" op. 19
+580 proc. "MP-1" op. 20
+585 proc. "MP-1" op. 21
+586 proc. "MP-1" op. 22
+592 proc. "MP-1" op. 23
+511 proc. "MP-1" uk. -144
+512 proc. "MP-1" uk. -96-shifted
+513 proc. "MP-1" uk. 0x18
+514 proc. "MP-1" uk. 144
+515 proc. "MP-1" uk. 144 shifted 2nd addr
+516 proc. "MP-1" uk. 96
+517 proc. "MP-1" uk. 96 shifted
+518 proc. "MP-1" uk. arrangement counter
+519 proc. "MP-1" uk. max-selected
+520 proc. "MP-1" uk. max-written
+521 proc. "MP-1" uk. selection counter
+522 proc. "MP-1" uk. snd and third addr mask
+523 proc. "MP-1" uk. start of 144 block
+608 proc. "PP-1-1" op. 1
+610 proc. "PP-1-1" op. 2
+611 proc. "PP-1-1" op. 3
+612 proc. "PP-1-1" op. 4
+613 proc. "PP-1-1" op. 5
+614 proc. "PP-1-1" op. 6
+615 proc. "PP-1-1" op. 7
+620 proc. "PP-1-1" op. 8
+616 proc. "PP-1-1" op. 9
+617 proc. "PP-1-1" op. 10
+618 proc. "PP-1-1" op. 11
+623 proc. "PP-1-1" op. 12
+627 proc. "PP-1-1" op. 13
+628 proc. "PP-1-1" op. 14
+629 proc. "PP-1-1" op. 15
+630 proc. "PP-1-1" op. 16
+632 proc. "PP-1-1" op. 17
+633 proc. "PP-1-1" op. 18
+634 proc. "PP-1-1" op. 19
+636 proc. "PP-1-1" op. 20
+637 proc. "PP-1-1" op. 21
+638 proc. "PP-1-1" op. 22
+639 proc. "PP-1-1" op. 23
+640 proc. "PP-1-1" op. 24
+642 proc. "PP-1-1" op. 25
+643 proc. "PP-1-1" op. 26
+644 proc. "PP-1-1" op. 27
+647 proc. "PP-1-1" op. 28
+648 proc. "PP-1-1" op. 29
+651 proc. "PP-1-1" op. 30
+654 proc. "PP-1-1" op. 31
+655 proc. "PP-1-1" op. 32
+656 proc. "PP-1-1" op. 33
+657 proc. "PP-1-1" op. 34
+658 proc. "PP-1-1" op. 35
+661 proc. "PP-1-1" op. 36
+662 proc. "PP-1-1" op. 37
+663 proc. "PP-1-1" op. 38
+674 proc. "PP-1-1" op. 39
+676 proc. "PP-1-1" op. 40
+664 proc. "PP-1-1" op. 41
+665 proc. "PP-1-1" op. 42
+666 proc. "PP-1-1" op. 43
+668 proc. "PP-1-1" op. 45
+679 proc. "PP-1-1" op. 954
+675 proc. "PP-1-1" op. 967
+605 proc. "PP-1-1" uk. 0202
+602 proc. "PP-1-1" uk. Y
+601 proc. "PP-1-1" uk. Y'
+606 proc. "PP-1-1" uk. concluding transfers
+603 proc. "PP-1-1" uk. constant-n
+604 proc. "PP-1-1" uk. constant-x
+607 proc. "PP-1-1" uk. opAndFirstAndSndAddr
+597 proc. "PP-1-1" uk. α
+742 proc. "PP-1-2" op. 1
+745 proc. "PP-1-2" op. 2
+746 proc. "PP-1-2" op. 3
+747 proc. "PP-1-2" op. 4
+750 proc. "PP-1-2" op. 5
+751 proc. "PP-1-2" op. 6
+752 proc. "PP-1-2" op. 7
+754 proc. "PP-1-2" op. 8
+755 proc. "PP-1-2" op. 9
+756 proc. "PP-1-2" op. 10
+770 proc. "PP-1-2" op. 11
+772 proc. "PP-1-2" op. 12
+773 proc. "PP-1-2" op. 13
+777 proc. "PP-1-2" op. 14
+778 proc. "PP-1-2" op. 15
+779 proc. "PP-1-2" op. 16
+782 proc. "PP-1-2" op. 17
+783 proc. "PP-1-2" op. 18
+758 proc. "PP-1-2" op. 19
+759 proc. "PP-1-2" op. 20
+760 proc. "PP-1-2" op. 21
+812 proc. "PP-1-2" op. 22
+814 proc. "PP-1-2" op. 23
+762 proc. "PP-1-2" op. 24
+785 proc. "PP-1-2" op. 25
+786 proc. "PP-1-2" op. 26
+811 proc. "PP-1-2" op. 27
+787 proc. "PP-1-2" op. 28
+816 proc. "PP-1-2" op. 29
+817 proc. "PP-1-2" op. 30
+788 proc. "PP-1-2" op. 31
+789 proc. "PP-1-2" op. 32
+790 proc. "PP-1-2" op. 33
+791 proc. "PP-1-2" op. 34
+792 proc. "PP-1-2" op. 35
+793 proc. "PP-1-2" op. 36
+819 proc. "PP-1-2" op. 37
+795 proc. "PP-1-2" op. 38
+796 proc. "PP-1-2" op. 39
+797 proc. "PP-1-2" op. 40
+798 proc. "PP-1-2" op. 41
+799 proc. "PP-1-2" op. 42
+800 proc. "PP-1-2" op. 43
+801 proc. "PP-1-2" op. 44
+821 proc. "PP-1-2" op. 45
+822 proc. "PP-1-2" op. 46
+802 proc. "PP-1-2" op. 47
+804 proc. "PP-1-2" op. 48
+805 proc. "PP-1-2" op. 49
+806 proc. "PP-1-2" op. 50
+807 proc. "PP-1-2" op. 51
+808 proc. "PP-1-2" op. 52
+824 proc. "PP-1-2" op. 53
+809 proc. "PP-1-2" op. 54
+826 proc. "PP-1-2" op. 55
+827 proc. "PP-1-2" op. 56
+828 proc. "PP-1-2" op. 57
+830 proc. "PP-1-2" op. 58
+831 proc. "PP-1-2" op. 59
+832 proc. "PP-1-2" op. 60
+833 proc. "PP-1-2" op. 61
+834 proc. "PP-1-2" op. 62
+840 proc. "PP-1-2" op. 63
+835 proc. "PP-1-2" op. 64
+836 proc. "PP-1-2" op. 65
+837 proc. "PP-1-2" op. 66
+838 proc. "PP-1-2" op. 67
+845 proc. "PP-1-2" op. 68
+763 proc. "PP-1-2" op. 69
+767 proc. "PP-1-2" op. 70
+848 proc. "PP-1-2" op. 71
+853 proc. "PP-1-2" op. 72
+857 proc. "PP-1-2" op. 73
+859 proc. "PP-1-2" op. 74
+861 proc. "PP-1-2" op. 75
+862 proc. "PP-1-2" op. 76
+867 proc. "PP-1-2" op. 77
+868 proc. "PP-1-2" op. 78
+863 proc. "PP-1-2" op. 79
+870 proc. "PP-1-2" op. 80
+871 proc. "PP-1-2" op. 81
+872 proc. "PP-1-2" op. 82
+877 proc. "PP-1-2" op. 83
+878 proc. "PP-1-2" op. 84
+881 proc. "PP-1-2" op. 85
+882 proc. "PP-1-2" op. 86
+884 proc. "PP-1-2" op. 87
+885 proc. "PP-1-2" op. 88
+873 proc. "PP-1-2" op. 89
+874 proc. "PP-1-2" op. 90
+887 proc. "PP-1-2" op. 91
+891 proc. "PP-1-2" op. 92
+892 proc. "PP-1-2" op. 93
+893 proc. "PP-1-2" op. 94
+897 proc. "PP-1-2" op. 95
+898 proc. "PP-1-2" op. 96
+899 proc. "PP-1-2" op. 97
+900 proc. "PP-1-2" op. 98
+902 proc. "PP-1-2" op. 99
+903 proc. "PP-1-2" op. 100
+905 proc. "PP-1-2" op. 102
+906 proc. "PP-1-2" op. 103
+907 proc. "PP-1-2" op. 104
+908 proc. "PP-1-2" op. 105
+924 proc. "PP-1-2" op. 106
+925 proc. "PP-1-2" op. 107
+926 proc. "PP-1-2" op. 108
+948 proc. "PP-1-2" op. 109
+951 proc. "PP-1-2" op. 110
+909 proc. "PP-1-2" op. 111
+912 proc. "PP-1-2" op. 112
+913 proc. "PP-1-2" op. 113
+914 proc. "PP-1-2" op. 114
+928 proc. "PP-1-2" op. 115
+929 proc. "PP-1-2" op. 116
+930 proc. "PP-1-2" op. 117
+931 proc. "PP-1-2" op. 118
+932 proc. "PP-1-2" op. 119
+934 proc. "PP-1-2" op. 120
+937 proc. "PP-1-2" op. 121
+921 proc. "PP-1-2" op. 122
+936 proc. "PP-1-2" op. 868
+935 proc. "PP-1-2" op. 869
+944 proc. "PP-1-2" op. 876
+948 proc. "PP-1-2" op. 883
+927 proc. "PP-1-2" op. 884
+769 proc. "PP-1-2" op. 922
+768 proc. "PP-1-2" op. 923
+953 proc. "PP-1-2" op. 924
+829 proc. "PP-1-2" op. 938
+794 proc. "PP-1-2" op. 960
+761 proc. "PP-1-2" op. 976
+757 proc. "PP-1-2" op. 988
+753 proc. "PP-1-2" op. 992
+700 proc. "PP-1-2" uk. &last-of-partial-programme
+701 proc. "PP-1-2" uk. &partial-programme
+702 proc. "PP-1-2" uk. ,< 0001 builder 112
+690 proc. "PP-1-2" uk. ,CE _ -2 _
+691 proc. "PP-1-2" uk. ,TN _ cellD
+693 proc. "PP-1-2" uk. ,TN _ cellE
+692 proc. "PP-1-2" uk. ,TN _ scratch-cell-3
+696 proc. "PP-1-2" uk. - 1101 _ 0001
+703 proc. "PP-1-2" uk. 0200 0000
+704 proc. "PP-1-2" uk. 0x800000
+705 proc. "PP-1-2" uk. 0xb
+706 proc. "PP-1-2" uk. 0xc
+707 proc. "PP-1-2" uk. 0xd
+708 proc. "PP-1-2" uk. 0xf0
+709 proc. "PP-1-2" uk. 0xfd
+710 proc. "PP-1-2" uk. 0xff
+711 proc. "PP-1-2" uk. 15
+712 proc. "PP-1-2" uk. 2
+713 proc. "PP-1-2" uk. 3
+714 proc. "PP-1-2" uk. 4
+715 proc. "PP-1-2" uk. 5
+716 proc. "PP-1-2" uk. 6
+717 proc. "PP-1-2" uk. 7
+718 proc. "PP-1-2" uk. 8
+719 proc. "PP-1-2" uk. 9
+698 proc. "PP-1-2" uk. AI _ _ 0001
+720 proc. "PP-1-2" uk. B1
+686 proc. "PP-1-2" uk. B2
+685 proc. "PP-1-2" uk. B3
+721 proc. "PP-1-2" uk. CLCC
+689 proc. "PP-1-2" uk. E
+688 proc. "PP-1-2" uk. F
+697 proc. "PP-1-2" uk. TN 0002 _ _
+722 proc. "PP-1-2" uk. first-k-cell
+681 proc. "PP-1-2" uk. fixed K
+723 proc. "PP-1-2" uk. initializer
+724 proc. "PP-1-2" uk. max K
+694 proc. "PP-1-2" uk. pp-template
+682 proc. "PP-1-2" uk. result-code
+725 proc. "PP-1-2" uk. symbol counter
+726 proc. "PP-1-2" uk. template-table
+699 proc. "PP-1-2" uk. templateDispatch
+684 proc. "PP-1-2" uk. trans-opcode
+683 proc. "PP-1-2" uk. transfer cell
+695 proc. "PP-1-2" uk. transfer template
+687 proc. "PP-1-2" uk. x
+972 proc. "PP-1-3" op. 1
+977 proc. "PP-1-3" op. 2
+979 proc. "PP-1-3" op. 3
+980 proc. "PP-1-3" op. 4
+982 proc. "PP-1-3" op. 5
+984 proc. "PP-1-3" op. 6
 987 proc. "PP-1-3" op. 7
 988 proc. "PP-1-3" op. 8
 989 proc. "PP-1-3" op. 9
@@ -333,35 +335,37 @@
 1022 proc. "PP-1-3" op. 22
 1009 proc. "PP-1-3" op. 980
 992 proc. "PP-1-3" op. 988
-984 proc. "PP-1-3" op. 994
-963 proc. "PP-1-3" uk. ,TN 116F _
-962 proc. "PP-1-3" uk. ,TN buffer _
-961 proc. "PP-1-3" uk. ,TN β₀ βᵢ
-964 proc. "PP-1-3" uk. 0005
-956 proc. "PP-1-3" uk. S
-959 proc. "PP-1-3" uk. ai _ cellS _
-958 proc. "PP-1-3" uk. and-template
-965 proc. "PP-1-3" uk. copy of working
-966 proc. "PP-1-3" uk. end-of-arith-op
-957 proc. "PP-1-3" uk. final-store
-967 proc. "PP-1-3" uk. k'
-968 proc. "PP-1-3" uk. r
+983 proc. "PP-1-3" op. 994
+961 proc. "PP-1-3" uk. ,TN 116F _
+960 proc. "PP-1-3" uk. ,TN buffer _
+959 proc. "PP-1-3" uk. ,TN β₀ βᵢ
+954 proc. "PP-1-3" uk. S
+957 proc. "PP-1-3" uk. ai _ cellS _
+956 proc. "PP-1-3" uk. and-template
+962 proc. "PP-1-3" uk. copy of working
+963 proc. "PP-1-3" uk. end-of-arith-op
+955 proc. "PP-1-3" uk. final-store
+964 proc. "PP-1-3" uk. k'
+965 proc. "PP-1-3" uk. last cell of completed operator
+966 proc. "PP-1-3" uk. r
+967 proc. "PP-1-3" uk. r + 1
+968 proc. "PP-1-3" uk. r + 16
 969 proc. "PP-1-3" uk. recall-arg
-960 proc. "PP-1-3" uk. tn
-970 proc. "PP-1-3" uk. upperBound
-971 proc. "PP-1-3" uk. working-code
-972 proc. "PP-1-3" uk. βᵢ
-593 rtc. proc. "MP-1" op. 20
-605 rtc. proc. "MP-1" op. 23
-684 rtc. proc. "PP-1-1" op. 45
-871 rtc. proc. "PP-1-2" op. 79
-881 rtc. proc. "PP-1-2" op. 90
-926 rtc. proc. "PP-1-2" op. 122
-280 proc start. MP-1
-606 proc start. PP-1-1
-691 proc start. PP-1-2
-956 proc start. PP-1-3
-605 proc end. MP-1
-690 proc end. PP-1-1
-955 proc end. PP-1-2
+958 proc. "PP-1-3" uk. tn
+970 proc. "PP-1-3" uk. working-code
+971 proc. "PP-1-3" uk. βᵢ
+584 rtc. proc. "MP-1" op. 20
+596 rtc. proc. "MP-1" op. 23
+673 rtc. proc. "PP-1-1" op. 45
+866 rtc. proc. "PP-1-2" op. 79
+876 rtc. proc. "PP-1-2" op. 90
+923 rtc. proc. "PP-1-2" op. 122
+511 proc start. MP-1
+597 proc start. PP-1-1
+681 proc start. PP-1-2
+954 proc start. PP-1-3
+596 proc end. MP-1
+680 proc end. PP-1-1
+953 proc end. PP-1-2
 1023 proc end. PP-1-3
+21 data start.
