@@ -1801,7 +1801,7 @@ pp3_4 = do
   Op. 25 adds the binary constant to the check sum and sends it to block C.
   -}
   operator 25 $ do
-    add' checksum cell_03f1 checksum -- this appears to be redundant: should have been done by op 19
+    -- the check sum is already formed by op 19 (draft 9_391)
     tN' cell_03f2 (var "programme") -- this overwrites everything with 0, why
     chain (op 26)
     
@@ -1813,7 +1813,7 @@ pp3_4 = do
 
     ai (op 19) oneFirstAddr (op 19)
     ai transferCounter one transferCounter
-    ai (op 25 `offAddr` 1) one (op 25 `offAddr` 1)
+    ai (op 25) one (op 25)
     chain (op 27)
 
   {-

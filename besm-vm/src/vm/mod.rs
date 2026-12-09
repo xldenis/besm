@@ -494,7 +494,8 @@ impl<'a> VM<'a> {
                 let wrapping_carry = result.get_bits(39..40);
 
                 result.set_bits(39..63, 0);
-                result |= wrapping_carry;
+                // The carry out of the 39th place is added into the 1st (Table 1, 112)
+                result += wrapping_carry;
 
                 let new_value = result;
                 let old_value = self.memory.set(r, new_value)?;

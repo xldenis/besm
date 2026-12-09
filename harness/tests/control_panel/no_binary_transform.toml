@@ -1,7 +1,5 @@
 # Control panel 1: constants not converted to binary.
 
-xfail = "check sum: ops 19 and 25 both add each constant of block C, op 25 with floating `,+`"
-
 control_panel = "1"
 
 program = '''
