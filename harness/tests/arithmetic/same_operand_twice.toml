@@ -1,7 +1,5 @@
 # A quantity used twice in one formula.
 
-xfail = "check sum: ops 19 and 25 both add each constant of block C, op 25 with floating `,+`"
-
 program = '''
 1. Variable Addresses
 
