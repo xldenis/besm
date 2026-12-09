@@ -498,6 +498,10 @@ two = Absolute (unsafeFromBesmAddress "1082")
 three :: Address
 three = Absolute (unsafeFromBesmAddress "1083")
 
+-- | Normalized pi / 2
+piOverTwo :: Address
+piOverTwo = Absolute (unsafeFromBesmAddress "1101")
+
 -- | Normalized 4
 four :: Address
 four = Absolute (unsafeFromBesmAddress "1084")
